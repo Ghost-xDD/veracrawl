@@ -7,7 +7,9 @@
     "noEmit": true,
     "skipLibCheck": true,
     "verbatimModuleSyntax": true,
+    "esModuleInterop": true,
+    "allowSyntheticDefaultImports": true,
     "types": ["node"]
   },
-  "include": ["vite.config.ts", "web/dev"]
+  "include": ["vite.config.ts", "web/dev", "edge"]
 }

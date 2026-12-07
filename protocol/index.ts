@@ -15,4 +15,4 @@ export type {
   TdmReceipt,
   WorkerStatus,
   ZkpStatement,
-} from "./types.js"
+} from "./types"

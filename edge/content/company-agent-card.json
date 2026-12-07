@@ -1,0 +1,7 @@
+{
+  "name": "Northline Crawler",
+  "description": "Sample crawler fleet. setup-fleet.ts replaces this card with the hosted agent card.",
+  "protocol": "veracrawl/1.0",
+  "did": "did:ccd:testnet:sample-company-owner",
+  "agentId": "pending-register"
+}

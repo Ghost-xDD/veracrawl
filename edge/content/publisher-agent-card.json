@@ -1,0 +1,7 @@
+{
+  "name": "Northline Archive",
+  "description": "Sample publisher origin gated by VeraCrawl.",
+  "protocol": "veracrawl/1.0",
+  "did": "did:ccd:testnet:sample-publisher-owner",
+  "agentId": "pending-register"
+}

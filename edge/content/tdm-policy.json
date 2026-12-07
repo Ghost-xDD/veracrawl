@@ -1,0 +1,15 @@
+{
+  "protocol": "veracrawl/1.0",
+  "name": "Northline Archive",
+  "tdmReservation": 1,
+  "permittedUses": ["retrieval", "training", "citation"],
+  "price": {
+    "asset": "EURR",
+    "amount": "20000",
+    "displayAmount": "0.02 EURR",
+    "quotaRequests": 100,
+    "ttlSeconds": 900
+  },
+  "academicExemption": "A Web3 ID proof can clear the same quota when the testnet verifier accepts it.",
+  "authorization": "A signed receipt is the publisher's record that this crawl was licensed."
+}
