@@ -41,7 +41,7 @@ export function ChallengePage() {
               key={resourceUrl}
               className="vc-choice"
               type="button"
-              aria-current={resourceUrl === path}
+              aria-current={resourceUrl === path ? "true" : undefined}
               onClick={() => setPath(resourceUrl)}
             >
               <span>{resource.title}</span>
