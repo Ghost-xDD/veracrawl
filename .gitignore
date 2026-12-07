@@ -1,0 +1,9 @@
+node_modules
+dist
+.env
+*.export
+fleet-state.json
+audit-receipts.jsonl
+*.tsbuildinfo
+.DS_Store
+/plans/**
