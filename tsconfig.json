@@ -20,5 +20,5 @@
     },
     "types": ["vite/client"]
   },
-  "include": ["web/src", "protocol", "vite.config.ts"]
+  "include": ["web/src", "protocol"]
 }
