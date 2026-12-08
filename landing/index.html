@@ -1,0 +1,508 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>VeraCrawl — Verified crawling. Paid at the edge.</title>
+<meta name="description" content="VeraCrawl turns robots.txt into an enforceable license. HTTP 402 at the Cloudflare edge, identity-verified AI agents, EURR settlement on Concordium, signed compliance receipts.">
+<style>
+:root{
+  --blue:#2667FF;
+  --tint:#DDE7FF;
+  --ink:#1B2735;
+  --black:#0B1119;
+  --white:#FFFFFF;
+  --paper:#F2F4F8;
+  --b:3px solid var(--ink);
+  --shadow:8px 8px 0 var(--ink);
+  --mono:ui-monospace,"SF Mono","JetBrains Mono",Menlo,Consolas,monospace;
+  --sans:"Helvetica Neue",Helvetica,Arial,sans-serif;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+html{scroll-behavior:smooth}
+body{font-family:var(--sans);background:var(--paper);color:var(--ink);line-height:1.5;-webkit-font-smoothing:antialiased}
+a{color:inherit}
+::selection{background:var(--blue);color:#fff}
+.wrap{max-width:1280px;margin:0 auto;padding:0 24px}
+.mono{font-family:var(--mono)}
+.tag{font-family:var(--mono);font-size:12px;letter-spacing:.08em;text-transform:uppercase;font-weight:700}
+
+/* top ticker */
+.ticker{background:var(--ink);color:#fff;border-bottom:var(--b);overflow:hidden;white-space:nowrap}
+.ticker div{display:inline-block;padding:8px 0;animation:tick 40s linear infinite}
+.ticker span{margin:0 28px}
+@keyframes tick{to{transform:translateX(-50%)}}
+
+/* nav */
+nav{background:var(--white);border-bottom:var(--b);position:sticky;top:0;z-index:10}
+nav .wrap{display:flex;align-items:center;justify-content:space-between;height:64px}
+.logo{font-weight:900;font-size:22px;letter-spacing:-.03em;text-decoration:none;display:flex;align-items:center;gap:10px}
+.logo i{width:22px;height:22px;background:var(--tint);border:var(--b);display:block}
+nav ul{display:flex;gap:28px;list-style:none}
+nav ul a{font-family:var(--mono);font-size:13px;font-weight:700;text-transform:uppercase;text-decoration:none}
+nav ul a:hover{background:var(--ink);color:#fff;padding:2px 4px;margin:-2px -4px}
+
+/* buttons */
+.btn{display:inline-block;font-family:var(--mono);font-weight:700;font-size:14px;text-transform:uppercase;text-decoration:none;padding:14px 22px;border:var(--b);background:var(--white);box-shadow:5px 5px 0 var(--ink);transition:transform .08s,box-shadow .08s;cursor:pointer}
+.btn:hover{transform:translate(3px,3px);box-shadow:2px 2px 0 var(--ink)}
+.btn.primary{background:var(--tint)}
+.btn.dark{background:var(--ink);color:#fff}
+
+/* hero */
+.hero{border-bottom:var(--b);background:var(--white)}
+.hero .wrap{display:grid;grid-template-columns:1.1fr .9fr;gap:48px;padding-top:72px;padding-bottom:80px;align-items:start}
+.badge{display:inline-block;border:var(--b);background:var(--paper);padding:6px 10px;margin-bottom:28px}
+h1{font-size:clamp(48px,8vw,116px);line-height:.88;font-weight:900;letter-spacing:-.05em;text-transform:uppercase}
+h1 em{font-style:normal;color:var(--blue);text-decoration:underline;text-decoration-thickness:.07em;text-underline-offset:.08em}
+.lede{font-size:20px;max-width:560px;margin:32px 0;font-weight:500}
+.cta{display:flex;gap:18px;flex-wrap:wrap}
+.install{margin-top:36px;border:var(--b);background:var(--ink);color:#fff;font-family:var(--mono);font-size:14px;padding:14px 16px;display:flex;justify-content:space-between;gap:12px;max-width:560px}
+.install b{color:#7FA6FF}
+.install button{all:unset;cursor:pointer;color:#7FA6FF;font-weight:700}
+
+/* terminal */
+.term{border:var(--b);box-shadow:var(--shadow);background:var(--black);color:#D7E2F5;font-family:var(--mono);font-size:13px}
+.term header{background:var(--tint);color:var(--ink);border-bottom:var(--b);padding:8px 12px;display:flex;justify-content:space-between;font-weight:700;text-transform:uppercase;font-size:12px}
+.term pre{padding:18px;min-height:430px;white-space:pre-wrap;word-break:break-word}
+.term .c{color:#6B7C93}.term .r{color:#FF6B6B;font-weight:700}.term .g{color:#5CF2A0;font-weight:700}.term .b{color:#7FA6FF}
+.cursor{display:inline-block;width:8px;height:14px;background:#7FA6FF;vertical-align:-2px;animation:blink 1s steps(1) infinite}
+@keyframes blink{50%{opacity:0}}
+
+/* stats */
+.stats{display:grid;grid-template-columns:repeat(4,1fr);border-bottom:var(--b);background:var(--ink);color:#fff}
+.stats div{padding:32px 24px;border-right:3px solid var(--white)}
+.stats div:last-child{border-right:0}
+.stats strong{display:block;font-size:clamp(36px,5vw,64px);font-weight:900;letter-spacing:-.04em;line-height:1;color:#fff}
+.stats strong u{text-decoration:none;color:#7FA6FF}
+.stats span{font-family:var(--mono);font-size:12px;text-transform:uppercase;letter-spacing:.06em}
+
+/* sections */
+section{padding:96px 0;border-bottom:var(--b)}
+.sh{display:flex;gap:20px;align-items:flex-end;justify-content:space-between;margin-bottom:56px;flex-wrap:wrap}
+h2{font-size:clamp(36px,5.5vw,76px);line-height:.92;font-weight:900;letter-spacing:-.04em;text-transform:uppercase;max-width:900px}
+h2 mark{background:none;color:var(--blue);text-decoration:underline;text-decoration-thickness:.07em;text-underline-offset:.08em}
+.flow h2 mark,.final h2 mark{color:#8FB0FF}
+.sh p{max-width:400px;font-weight:500}
+.idx{font-family:var(--mono);font-weight:700;font-size:14px;border:var(--b);background:var(--ink);color:#fff;padding:4px 10px;display:inline-block;margin-bottom:16px}
+
+/* problem */
+.grid3{display:grid;grid-template-columns:repeat(3,1fr);gap:0;border:var(--b);background:var(--white)}
+.cell{padding:32px;border-right:var(--b);border-bottom:var(--b)}
+.grid3 .cell:nth-child(3n){border-right:0}
+.grid3 .cell:nth-last-child(-n+3){border-bottom:0}
+.cell h3{font-size:24px;font-weight:900;text-transform:uppercase;letter-spacing:-.02em;margin:12px 0}
+.cell p{font-size:16px}
+.cell .n{font-family:var(--mono);font-weight:700;color:var(--blue);font-size:14px}
+.cell:hover{background:var(--tint)}
+
+/* flow */
+.flow{background:var(--ink);color:#fff}
+.flow .idx{background:#fff;color:var(--ink)}
+.steps{display:grid;gap:0;border:3px solid #fff}
+.step{display:grid;grid-template-columns:90px 1fr 1.3fr;border-bottom:3px solid #fff}
+.step:last-child{border-bottom:0}
+.step>*{padding:24px}
+.step .no{background:#243246;color:#8FB0FF;font-weight:900;font-size:40px;letter-spacing:-.04em;border-right:3px solid #fff}
+.step h3{font-size:22px;text-transform:uppercase;font-weight:900;letter-spacing:-.02em;border-right:3px solid #fff}
+.step code{font-family:var(--mono);font-size:13px;color:#BCD0FF;display:block}
+
+/* agents */
+.agents{background:var(--white)}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:40px}
+.card{border:var(--b);box-shadow:var(--shadow);background:var(--paper);padding:32px}
+.card.blue{background:var(--tint)}
+.card h3{font-size:32px;font-weight:900;text-transform:uppercase;letter-spacing:-.03em;line-height:1;margin:14px 0 18px}
+.card ul{list-style:none;margin-top:18px}
+.card li{padding:10px 0;border-top:2px solid currentColor;font-size:15px;display:flex;gap:12px}
+.card li::before{content:"■";font-size:12px;margin-top:4px}
+.code{border:var(--b);background:var(--black);color:#D7E2F5;font-family:var(--mono);font-size:13px;padding:18px;margin-top:24px;white-space:pre-wrap;overflow-x:auto}
+.code .c{color:#6B7C93}.code .b{color:#7FA6FF}.code .g{color:#5CF2A0}
+
+/* edge */
+.edge .two{align-items:stretch}
+table{width:100%;border-collapse:collapse;background:var(--white);border:var(--b);font-size:14px}
+th,td{border:var(--b);padding:12px 14px;text-align:left;vertical-align:top}
+th{background:var(--ink);color:#fff;font-family:var(--mono);text-transform:uppercase;font-size:12px;letter-spacing:.06em}
+td:first-child{font-family:var(--mono);font-weight:700;white-space:nowrap}
+td .e{font-family:var(--mono);font-size:12px;color:#C21F3A;font-weight:700}
+
+/* features */
+.features{background:var(--tint)}
+
+
+/* compare */
+.cmp td:nth-child(3){background:var(--blue);color:#fff;font-weight:700}
+.cmp th:nth-child(3){background:var(--blue)}
+
+/* pricing */
+.price{display:grid;grid-template-columns:repeat(3,1fr);gap:32px}
+.plan{border:var(--b);background:var(--white);box-shadow:var(--shadow);padding:32px;display:flex;flex-direction:column}
+.plan.hot{background:var(--ink);color:#fff;box-shadow:8px 8px 0 var(--tint)}
+.plan .amt{font-size:56px;font-weight:900;letter-spacing:-.05em;line-height:1;margin:16px 0 4px}
+.plan .amt small{font-size:16px;letter-spacing:0;font-family:var(--mono)}
+.plan ul{list-style:none;margin:24px 0;flex:1}
+.plan li{padding:9px 0;border-top:2px solid currentColor;font-size:15px}
+.plan .btn{text-align:center}
+
+/* faq */
+details{border:var(--b);background:var(--white);margin-bottom:-3px}
+summary{cursor:pointer;padding:20px 24px;font-weight:900;font-size:19px;text-transform:uppercase;letter-spacing:-.01em;list-style:none;display:flex;justify-content:space-between}
+summary::after{content:"+";font-family:var(--mono);font-size:24px;line-height:1}
+details[open] summary{background:var(--tint)}
+details[open] summary::after{content:"−"}
+details p{padding:20px 24px;max-width:800px}
+
+/* final */
+.final{background:var(--ink);color:#fff;text-align:left}
+.final h2{max-width:1100px;font-size:clamp(44px,8vw,120px)}
+.final .cta{margin-top:40px}
+.final .btn{box-shadow:5px 5px 0 #8FB0FF}
+.final .btn.primary{background:var(--tint);color:var(--ink);box-shadow:5px 5px 0 #fff}
+
+footer{background:var(--black);color:#fff;padding:48px 0 32px}
+footer .wrap{display:grid;grid-template-columns:2fr 1fr 1fr 1fr;gap:32px}
+footer h4{font-family:var(--mono);font-size:12px;text-transform:uppercase;color:#7FA6FF;margin-bottom:12px;letter-spacing:.08em}
+footer a{display:block;text-decoration:none;font-size:14px;padding:3px 0}
+footer a:hover{color:#7FA6FF}
+footer .legal{grid-column:1/-1;border-top:2px solid #243246;padding-top:20px;font-family:var(--mono);font-size:12px;color:#8DA0BB}
+
+/* subtle motion */
+.js .rv{opacity:0;transform:translateY(18px);transition:opacity .6s ease,transform .6s ease;transition-delay:var(--d,0s)}
+.js .rv.in{opacity:1;transform:none}
+.js h2 mark,.js h1 em{background:linear-gradient(currentColor,currentColor) 0 100%/0 .07em no-repeat;text-decoration:none;transition:background-size .8s ease .3s}
+.js h2.in mark,.js h1 em{background-size:100% .07em}
+.cell,.card,.plan,.step .no{transition:background .2s,transform .2s,box-shadow .2s}
+.js .card.in:hover,.js .plan.in:hover,.card:hover,.plan:hover{transform:translate(-3px,-3px);box-shadow:11px 11px 0 var(--ink)}
+.plan.hot:hover{box-shadow:11px 11px 0 var(--tint)}
+.step:hover .no{background:#34465F}
+.hero h1,.hero .lede,.hero .cta,.hero .install,.hero .badge{animation:up .7s ease both}
+.hero .badge{animation-delay:.05s}.hero h1{animation-delay:.15s}.hero .lede{animation-delay:.3s}.hero .cta{animation-delay:.4s}.hero .install{animation-delay:.5s}
+@keyframes up{from{opacity:0;transform:translateY(16px)}}
+@media(prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}.js .rv{opacity:1;transform:none}.js h2 mark,.js h1 em{background-size:100% .07em}}
+
+@media(max-width:960px){
+  .hero .wrap,.two,.price{grid-template-columns:1fr}
+  .grid3{grid-template-columns:1fr}
+  .grid3 .cell{border-right:0!important;border-bottom:var(--b)!important}
+  .grid3 .cell:last-child{border-bottom:0!important}
+  .stats{grid-template-columns:1fr 1fr}
+  .stats div:nth-child(2){border-right:0}
+  .stats div:nth-child(-n+2){border-bottom:3px solid #fff}
+  .step{grid-template-columns:70px 1fr}
+  .step>*:nth-child(3){grid-column:1/-1;border-top:3px solid #fff}
+  .step h3{border-right:0}
+  nav ul{display:none}
+  footer .wrap{grid-template-columns:1fr 1fr}
+  table{display:block;overflow-x:auto}
+}
+</style>
+</head>
+<body>
+
+<div class="ticker tag"><div>
+  <span>HTTP 402 PAYMENT REQUIRED</span><span>■</span><span>EURR SETTLEMENT ON CONCORDIUM</span><span>■</span><span>ZERO-GAS FOR AGENTS</span><span>■</span><span>EU AI ACT ART. 53 READY</span><span>■</span><span>CLOUDFLARE WORKERS</span><span>■</span><span>MCP NATIVE</span><span>■</span>
+  <span>HTTP 402 PAYMENT REQUIRED</span><span>■</span><span>EURR SETTLEMENT ON CONCORDIUM</span><span>■</span><span>ZERO-GAS FOR AGENTS</span><span>■</span><span>EU AI ACT ART. 53 READY</span><span>■</span><span>CLOUDFLARE WORKERS</span><span>■</span><span>MCP NATIVE</span><span>■</span>
+</div></div>
+
+<nav>
+  <div class="wrap">
+    <a class="logo" href="#"><i></i>VERACRAWL</a>
+    <ul>
+      <li><a href="#how">How it works</a></li>
+      <li><a href="#agents">Agents</a></li>
+      <li><a href="#edge">Edge</a></li>
+      <li><a href="#compliance">Compliance</a></li>
+      <li><a href="#pricing">Pricing</a></li>
+      <li><a href="#faq">FAQ</a></li>
+    </ul>
+    <a class="btn primary" href="#start" style="padding:10px 16px;box-shadow:4px 4px 0 var(--ink)">Deploy</a>
+  </div>
+</nav>
+
+<header class="hero">
+  <div class="wrap">
+    <div>
+      <span class="badge tag">v1.0-testnet · Built on Concordium</span>
+      <h1>Crawling,<br><em>verified.</em><br>Paid at the edge.</h1>
+      <p class="lede">robots.txt is a suggestion. VeraCrawl makes it a contract. Every AI agent proves who answers for it, pays in EURR, and leaves a signed receipt — enforced at the Cloudflare edge in under 2&nbsp;ms.</p>
+      <div class="cta">
+        <a class="btn primary" href="#start">Protect your site</a>
+        <a class="btn" href="#agents">Crawl as an agent</a>
+      </div>
+      <div class="install"><span><b>$</b> npx veracrawl init --edge cloudflare</span><button data-copy="npx veracrawl init --edge cloudflare">COPY</button></div>
+    </div>
+    <div class="term">
+      <header><span>worker-alpha → publisher.example</span><span>LIVE TRACE</span></header>
+      <pre id="trace" aria-label="Animated request trace"></pre>
+    </div>
+  </div>
+</header>
+
+<div class="stats">
+  <div><strong>&lt;2<u>ms</u></strong><span>Edge validation per fetch</span></div>
+  <div><strong>0.02<u>€</u></strong><span>EURR per 100-request pass</span></div>
+  <div><strong>0<u> CCD</u></strong><span>Gas held by crawlers</span></div>
+  <div><strong>7<u>/7</u></strong><span>On-chain checks per clearance</span></div>
+</div>
+
+<section id="problem">
+  <div class="wrap">
+    <div class="sh">
+      <div><span class="idx">01 / PROBLEM</span><h2>The open web is being <mark>strip-mined.</mark></h2></div>
+      <p>Opt-outs are voluntary. Card rails cost more than the page is worth. Nobody can prove who fetched what, or under which license.</p>
+    </div>
+    <div class="grid3">
+      <div class="cell"><span class="n">[A]</span><h3>Opt-outs don't bind</h3><p>User agents get spoofed. Residential proxies rotate. <code>robots.txt</code> and <code>llms.txt</code> only work on bots that choose to behave.</p></div>
+      <div class="cell"><span class="n">[B]</span><h3>Micro-licensing is dead on cards</h3><p>€0.85–€1.51 in processing overhead per transaction makes per-crawl pricing impossible. So publishers block everything or give it away.</p></div>
+      <div class="cell"><span class="n">[C]</span><h3>AI builders carry the liability</h3><p>EU AI Act Art. 53 demands respect for TDM opt-outs and auditable data summaries. CFAA exposure follows any unauthorized agent.</p></div>
+    </div>
+  </div>
+</section>
+
+<section id="how" class="flow">
+  <div class="wrap">
+    <div class="sh">
+      <div><span class="idx">02 / PROTOCOL</span><h2>Seven steps. <mark>Zero trust.</mark></h2></div>
+      <p style="color:#BCD0FF">Heavy cryptography runs once per session. The edge only does the cheap part on every page.</p>
+    </div>
+    <div class="steps">
+      <div class="step"><div class="no">1</div><h3>Discover</h3><div><code>GET /.well-known/tdmrep.json</code>Crawler reads the W3C TDM reservation and the machine-readable license.</div></div>
+      <div class="step"><div class="no">2</div><h3>Challenge</h3><div><code>HTTP/1.1 402 Payment Required</code>Edge returns price, publisher <code style="display:inline">did:ccd</code>, policy hash and facilitator fee payer.</div></div>
+      <div class="step"><div class="no">3</div><h3>Clear</h3><div><code>PAYMENT-SIGNATURE · X-ZKP-PROOF</code>Commercial agents pay in EURR. Researchers present a zero-knowledge credential. Nothing else.</div></div>
+      <div class="step"><div class="no">4</div><h3>Verify</h3><div><code>POST /internal/clear</code>Verifier runs seven live on-chain checks: registry, status, ownership, metadata hash, worker key, royalty wallet, settlement.</div></div>
+      <div class="step"><div class="no">5</div><h3>Pass</h3><div><code>X-VERACRAWL-PASS (Ed25519 JWT)</code>A 100-request, 15-minute CrawlPass is minted and bound to the worker key.</div></div>
+      <div class="step"><div class="no">6</div><h3>Serve</h3><div><code>200 OK + X-Concordium-TDM-Receipt</code>Edge verifies locally in &lt;2&nbsp;ms and signs a receipt over the exact bytes delivered.</div></div>
+      <div class="step"><div class="no">7</div><h3>Revoke</h3><div><code>CIS-8 revoke → 403 Forbidden</code>Burn one rogue worker key. The rest of the fleet keeps crawling.</div></div>
+    </div>
+  </div>
+</section>
+
+<section id="agents" class="agents">
+  <div class="wrap">
+    <div class="sh">
+      <div><span class="idx">03 / AGENTS</span><h2>Every agent has <mark>someone</mark> who answers for it.</h2></div>
+      <p>Companies are accountable. Researchers stay anonymous. Both are verified, and neither gets a CAPTCHA.</p>
+    </div>
+    <div class="two" style="margin-bottom:56px;align-items:center">
+      <div class="code" style="margin-top:0"><span class="c">// agent identity · one fetch</span>
+<span class="b">owner</span>      <span class="g">did:ccd:acme-ai</span>  <span class="c">(legal entity)</span>
+<span class="b">worker</span>     <span class="g">worker-alpha</span>     <span class="c">(revocable key)</span>
+<span class="b">status</span>     <span class="g">Active</span>
+<span class="b">license</span>    <span class="g">sha256:9f2c…e41a</span>
+<span class="b">receipt</span>    <span class="g">signed by publisher ✓</span></div>
+      <div>
+        <h3 style="font-size:32px;font-weight:900;text-transform:uppercase;letter-spacing:-.03em;line-height:1;margin-bottom:14px">Trust is how agents get in.</h3>
+        <p>Verified agents get predictable pricing, no bot challenges, and an audit trail they can show a regulator.</p>
+      </div>
+    </div>
+    <div class="two">
+      <div class="card blue">
+        <span class="tag">Track A · Commercial</span>
+        <h3>Fleet identity, per-key control</h3>
+        <p>One accountable corporate <code>CIS-8004</code> agent. Hundreds of workers, each a registered key in <code>CIS-8</code>.</p>
+        <ul>
+          <li>Settle in EURR via x402 on Concordium</li>
+          <li>Protocol 10 sponsored transactions: crawler wallets hold 0.00 CCD</li>
+          <li>Revoke a compromised worker without rotating identity</li>
+          <li>Per-request Ed25519 signatures with 60 s replay window</li>
+        </ul>
+      </div>
+      <div class="card">
+        <span class="tag">Track B · Academic</span>
+        <h3>Zero-PII research access</h3>
+        <p>Statutory TDM exemptions deserve a door, not a CAPTCHA. Prove non-commercial status with Web3 ID.</p>
+        <ul>
+          <li>Zero-knowledge presentation via <code>X-ZKP-PROOF</code></li>
+          <li>No facilitator call, 0 EURR, no PII stored or logged</li>
+          <li>Publishers never become identity honeypots</li>
+          <li>Same signed receipt, same audit trail</li>
+        </ul>
+      </div>
+    </div>
+    <div class="two" style="margin-top:40px">
+      <div>
+        <span class="tag">MCP server</span>
+        <h3 style="font-size:36px;font-weight:900;text-transform:uppercase;letter-spacing:-.03em;line-height:1;margin:12px 0">Drop it into Claude, Cursor or LangChain.</h3>
+        <p>One tool: <code>verified_crawl_fetch</code>. It negotiates the 402, pays, caches the pass, logs the receipt and hands your model clean content plus an explorer link.</p>
+      </div>
+      <div class="code"><span class="c">// mcp.json</span>
+{
+  <span class="b">"mcpServers"</span>: {
+    <span class="b">"veracrawl"</span>: {
+      <span class="b">"command"</span>: <span class="g">"npx"</span>,
+      <span class="b">"args"</span>: [<span class="g">"veracrawl"</span>, <span class="g">"mcp"</span>]
+    }
+  }
+}
+
+<span class="c">// tool call</span>
+verified_crawl_fetch({
+  url: <span class="g">"https://publisher.example/articles/2026-ai-report"</span>,
+  workerAlias: <span class="g">"worker-alpha"</span>,
+  mode: <span class="g">"commercial_x402"</span>
+})</div>
+    </div>
+  </div>
+</section>
+
+<section id="edge" class="edge">
+  <div class="wrap">
+    <div class="sh">
+      <div><span class="idx">04 / EDGE</span><h2>One Worker in front of your origin. <mark>That's it.</mark></h2></div>
+      <p>Deploy on Cloudflare Workers with Wrangler. Express and Nginx <code>auth_request</code> mirrors for everything else.</p>
+    </div>
+    <div class="two">
+      <div class="code" style="margin-top:0"><span class="c"># wrangler.toml</span>
+name = <span class="g">"veracrawl-edge"</span>
+main = <span class="g">"edge/worker.ts"</span>
+
+[[routes]]
+pattern = <span class="g">"publisher.example/*"</span>
+
+[vars]
+PROTECTED = <span class="g">"/articles/*,/docs/*,/datasets/*"</span>
+PRICE_EURR = <span class="g">"0.02"</span>
+PASS_QUOTA = <span class="g">"100"</span>
+PASS_TTL_S = <span class="g">"900"</span>
+
+<span class="c"># served automatically</span>
+<span class="b">/robots.txt</span>
+<span class="b">/llms.txt</span>
+<span class="b">/.well-known/tdmrep.json</span>
+<span class="b">/.well-known/tdm-policy.json</span>
+<span class="b">/.well-known/agent-card.json</span></div>
+      <table>
+        <tr><th>Condition</th><th>Edge response</th></tr>
+        <tr><td>No pass</td><td>402 + x402 challenge body</td></tr>
+        <tr><td>Valid pass, quota left</td><td>200 + signed receipt</td></tr>
+        <tr><td>Quota exhausted / expired</td><td>402, fresh challenge</td></tr>
+        <tr><td>Revoked worker key</td><td><span class="e">403 WORKER_KEY_REVOKED_OR_UNBOUND</span></td></tr>
+        <tr><td>Metadata hash mismatch</td><td><span class="e">403 METADATA_HASH_MISMATCH</span></td></tr>
+        <tr><td>Wrong royalty wallet</td><td><span class="e">400 ROYALTY_WALLET_MISMATCH</span></td></tr>
+        <tr><td>Settlement failure</td><td><span class="e">402 PAYMENT_SETTLEMENT_FAILED</span></td></tr>
+      </table>
+    </div>
+  </div>
+</section>
+
+<section id="compliance" class="features">
+  <div class="wrap">
+    <div class="sh">
+      <div><span class="idx">05 / COMPLIANCE</span><h2>Evidence, not promises.</h2></div>
+      <p>Every 200 OK carries a signature. Every signature rolls up to a report your counsel can read.</p>
+    </div>
+    <div class="grid3">
+      <div class="cell"><span class="n">[01]</span><h3>Signed receipts</h3><p><code>X-Concordium-TDM-Receipt</code> binds URL, content SHA-256, license hash, crawler agent, worker key and settlement hash.</p></div>
+      <div class="cell"><span class="n">[02]</span><h3>Art. 53(1)(d) export</h3><p>Verify receipts, dedupe by domain and license, output JSON and a human-readable summary with explorer links.</p></div>
+      <div class="cell"><span class="n">[03]</span><h3>CFAA-grade authorization</h3><p>Explicit, per-fetch, publisher-signed proof that access was licensed. A user prompt is not consent. This is.</p></div>
+      <div class="cell"><span class="n">[04]</span><h3>Domain binding</h3><p>DNS TXT <code>_concordium-tdm</code> plus agent card ties the domain to the on-chain publisher NFT. VCDC adapter ready.</p></div>
+      <div class="cell"><span class="n">[05]</span><h3>Decoupled royalties</h3><p>Governance key and payout wallet are separate. Royalties land on <code>agentWallet</code>, never the owner key.</p></div>
+      <div class="cell"><span class="n">[06]</span><h3>Escrow path</h3><p>Protocol-Level Locks (planned Q1 2027) enable prepaid crawl budgets with no smart-contract honeypot.</p></div>
+    </div>
+  </div>
+</section>
+
+<section id="pricing" style="background:var(--white)">
+  <div class="wrap">
+    <div class="sh">
+      <div><span class="idx">07 / PRICING</span><h2>Publishers set the price. <mark>We take none.</mark></h2></div>
+      <p>EURR settles straight to your royalty wallet. VeraCrawl is software, not a toll booth.</p>
+    </div>
+    <div class="price">
+      <div class="plan">
+        <span class="tag">Testnet</span>
+        <div class="amt">€0<small> /forever</small></div>
+        <ul><li>Cloudflare Worker + Express edge</li><li>Concordium testnet, mock IdP</li><li>MCP server + CLI crawler</li><li>Art. 53 exporter</li></ul>
+        <a class="btn" href="#start">Start free</a>
+      </div>
+      <div class="plan hot">
+        <span class="tag" style="color:#8FB0FF">Mainnet · Q1–Q3 2027</span>
+        <div class="amt">0%<small> /royalty cut</small></div>
+        <ul><li>Mainnet CIS-8004 / CIS-8 + EURR</li><li>WordPress plugin, Nginx module</li><li>Native VCDC domain control</li><li>Multi-issuer academic registry</li></ul>
+        <a class="btn primary" href="#start">Join waitlist</a>
+      </div>
+      <div class="plan">
+        <span class="tag">Enterprise</span>
+        <div class="amt">Talk<small> /to us</small></div>
+        <ul><li>Hosted compliance dashboard</li><li>Merkle batch anchoring</li><li>Protocol-Level Lock escrow</li><li>SLA + dedicated support</li></ul>
+        <a class="btn" href="mailto:hello@veracrawl.dev">Contact</a>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section id="faq">
+  <div class="wrap">
+    <div class="sh"><div><span class="idx">08 / FAQ</span><h2>Questions, <mark>answered.</mark></h2></div></div>
+    <div style="max-width:960px">
+      <details open><summary>Why Concordium?</summary><p>Identity lives at the base layer. Academic researchers prove status with zero-knowledge, while commercial fleets anchor to legally accountable accounts. Protocol 10 sponsored transactions let crawlers pay without ever holding gas.</p></details>
+      <details><summary>Does my crawler need CCD?</summary><p>No. Concordium's hosted facilitator pays the fee. Your payment account holds 0.00 CCD and settles only in EURR.</p></details>
+      <details><summary>Will it slow down my site?</summary><p>Heavy verification happens once per pass. Subsequent requests are checked locally at the edge in under 2 ms: signature, quota, replay window and revocation set.</p></details>
+      <details><summary>What happens when a worker is compromised?</summary><p>Revoke its key in CIS-8. A webhook and a 10-second poll push it to the edge revocation set. The next request returns 403 even with an unexpired pass. Other workers are untouched.</p></details>
+      <details><summary>Is this production ready?</summary><p>v1.0 runs on Concordium testnet with live verification. The mainnet path (registry contracts, regulated EURR, VCDC, PLL escrow) is on the 2027 roadmap.</p></details>
+      <details><summary>Can I use it without Cloudflare?</summary><p>Yes. An Express server and an Nginx <code>auth_request</code> mirror ship alongside the Worker.</p></details>
+    </div>
+  </div>
+</section>
+
+<section id="start" class="final">
+  <div class="wrap">
+    <span class="idx" style="background:#fff;color:var(--ink)">09 / START</span>
+    <h2>Make "no" <mark>enforceable.</mark><br>Make "yes" <mark>billable.</mark></h2>
+    <div class="cta">
+      <a class="btn primary" href="#">Deploy to Cloudflare</a>
+      <a class="btn" href="#">Read the docs</a>
+      <a class="btn" href="#">View on GitHub</a>
+    </div>
+  </div>
+</section>
+
+<footer>
+  <div class="wrap">
+    <div><a class="logo" href="#" style="font-size:24px;color:#fff"><i style="border-color:#fff"></i>VERACRAWL</a><p style="margin-top:14px;font-size:14px;color:#8DA0BB;max-width:320px">Verified crawling infrastructure for the agentic web. Built on Concordium.</p></div>
+    <div><h4>Product</h4><a href="#how">Protocol</a><a href="#agents">Agents</a><a href="#edge">Edge</a><a href="#pricing">Pricing</a></div>
+    <div><h4>Developers</h4><a href="#">Docs</a><a href="#">GitHub</a><a href="#">MCP tool</a><a href="#">Status</a></div>
+    <div><h4>Standards</h4><a href="#">CIS-8004</a><a href="#">x402</a><a href="#">W3C TDMRep</a><a href="#">EU AI Act Art. 53</a></div>
+    <div class="legal">© 2026 VERACRAWL · TESTNET SOFTWARE, NOT LEGAL ADVICE · CONCORDIUM IS A TRADEMARK OF ITS RESPECTIVE OWNER</div>
+  </div>
+</footer>
+
+<script>
+// copy button
+document.querySelectorAll('[data-copy]').forEach(b=>b.addEventListener('click',()=>{
+  navigator.clipboard&&navigator.clipboard.writeText(b.dataset.copy);
+  b.textContent='COPIED';setTimeout(()=>b.textContent='COPY',1400);
+}));
+
+
+// scroll reveal
+document.documentElement.classList.add('js');
+const targets=document.querySelectorAll('.sh,.cell,.step,.card,.plan,.stats div,details,.two>.code,table');
+targets.forEach((t,k)=>{t.classList.add('rv');t.style.setProperty('--d',((k%3)*0.08)+'s')});
+const io=new IntersectionObserver(es=>es.forEach(e=>{if(e.isIntersecting){e.target.classList.add('in');e.target.querySelectorAll&&e.target.querySelectorAll('h2').forEach(h=>h.classList.add('in'));io.unobserve(e.target)}}),{threshold:.15});
+targets.forEach(t=>io.observe(t));
+
+// animated trace
+const el=document.getElementById('trace');
+const lines=[
+ '<span class="c"># 1. discover</span>',
+ '<span class="b">GET</span> /.well-known/tdmrep.json\n<span class="c">← tdm-reservation: 1</span>\n',
+ '<span class="c"># 2. first fetch, no pass</span>',
+ '<span class="b">GET</span> /articles/2026-ai-report\n<span class="r">← 402 Payment Required</span>\n   price: 0.02 EURR / 100 req\n   payTo: did:ccd:publisher\n',
+ '<span class="c"># 3. sign + pay (0 CCD held)</span>',
+ '<span class="b">GET</span> /articles/2026-ai-report\n   PAYMENT-SIGNATURE: <span class="c">…</span>\n   X-VERACRAWL-SIG:   <span class="c">…</span>\n<span class="c">   verifier: 7/7 checks passed</span>\n<span class="g">← 200 OK</span>  pass issued · receipt signed\n',
+ '<span class="c"># 4. next 99 fetches</span>',
+ '<span class="g">← 200 OK</span>  <span class="c">edge: 1.4ms</span>\n',
+ '<span class="c"># 5. worker-rogue gets revoked</span>',
+ '<span class="b">GET</span> /docs/spec\n<span class="r">← 403 WORKER_KEY_REVOKED</span><span class="cursor"></span>'
+];
+let i=0;
+function next(){
+  if(i>=lines.length){setTimeout(()=>{el.innerHTML='';i=0;next()},4500);return}
+  el.innerHTML+=(i?'\n':'')+lines[i++];
+  setTimeout(next,i%2?350:900);
+}
+if(matchMedia('(prefers-reduced-motion: reduce)').matches){el.innerHTML=lines.join('\n')}else next();
+</script>
+</body>
+</html>
