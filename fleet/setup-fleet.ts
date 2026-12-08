@@ -2,6 +2,7 @@ import { createHash } from "node:crypto"
 import { readFileSync, writeFileSync } from "node:fs"
 import { ed25519 } from "@noble/curves/ed25519.js"
 import { AccountAddress } from "@concordium/web-sdk"
+import { TESTNET_EXPLORER } from "../protocol/format.js"
 import { accountSigningKey, createClient, locateAccounts, submitUpdate, walletFromSeed, type AccountPath } from "./chain.js"
 import { companyCardPath, fleetProgressPath, fleetStatePath, publisherCardPath, requireEnv } from "./env.js"
 import { asBuiltUpdate, CIS8, collectTokenIds, EDGE_ORIGIN, hexField, NETWORK, registryCall } from "./registry.js"
@@ -19,8 +20,6 @@ type Progress = {
   publisherUriTx?: string
   publisherCardHash?: string
 }
-
-const EXPLORER = "https://testnet.ccdexplorer.io/transaction"
 
 function readProgress(): Progress {
   try {
@@ -127,7 +126,7 @@ async function pinCard(input: {
   did: string
   agentWallet: string
   savedHash: string | undefined
-}): Promise<string> {
+}): Promise<{ hash: string; tx: string | undefined }> {
   const builtCard = await registryCall("build_agent_card", {
     name: input.name,
     description: input.description,
@@ -144,15 +143,15 @@ async function pinCard(input: {
   const bytes = Buffer.from(`${JSON.stringify(card, null, 2)}\n`)
   const hash = sha256Hex(bytes)
   writeFileSync(input.cardPath, bytes)
-  if (input.savedHash === hash) return hash
+  if (input.savedHash === hash) return { hash, tx: undefined }
   const built = asBuiltUpdate(await registryCall("build_set_agent_uri", {
     token_id: input.tokenId,
     agent_uri: input.cardUrl,
     metadata_hash_hex: hash,
     sender: input.owner.address,
   }))
-  await submitUpdate(createClient(), walletFromSeed(requireEnv("WALLET_SEED")), input.owner, built)
-  return hash
+  const tx = await submitUpdate(createClient(), walletFromSeed(requireEnv("WALLET_SEED")), input.owner, built)
+  return { hash, tx }
 }
 
 async function bindRoyaltyWallet(publisher: AccountPath, royalty: AccountPath, tokenId: string, progress: Progress) {
@@ -201,7 +200,7 @@ async function main() {
   ] as const) {
     const path = located.get(address)
     const info = await client.getAccountInfo(AccountAddress.fromBase58(address))
-    console.log(`${role} credential ${path?.credentialCounter} balance ${info.accountAmount.toString()} microCCD`)
+    console.log(`${role} credential ${path?.credentialCounter} balance ${info.accountAmount.toString()} CCD`)
   }
 
   const workers = loadOrCreateWorkers()
@@ -217,7 +216,7 @@ async function main() {
 
   const companyDid = `did:ccd:${NETWORK}:${company.address}`
   const publisherDid = `did:ccd:${NETWORK}:${publisher.address}`
-  progress.companyCardHash = await pinCard({
+  const companyCard = await pinCard({
     owner: company,
     tokenId: companyTokenId,
     name: "Northline Crawler",
@@ -231,8 +230,9 @@ async function main() {
     agentWallet: company.address,
     savedHash: progress.companyCardHash,
   })
-  progress.companyUriTx = progress.companyUriTx ?? "pinned"
-  progress.publisherCardHash = await pinCard({
+  progress.companyCardHash = companyCard.hash
+  if (companyCard.tx) progress.companyUriTx = companyCard.tx
+  const publisherCard = await pinCard({
     owner: publisher,
     tokenId: publisherTokenId,
     name: "Northline Archive",
@@ -246,7 +246,8 @@ async function main() {
     agentWallet: royalty.address,
     savedHash: progress.publisherCardHash,
   })
-  progress.publisherUriTx = progress.publisherUriTx ?? "pinned"
+  progress.publisherCardHash = publisherCard.hash
+  if (publisherCard.tx) progress.publisherUriTx = publisherCard.tx
   writeProgress(progress)
 
   writeFileSync(fleetStatePath, JSON.stringify({
@@ -264,14 +265,17 @@ async function main() {
       companyRegisterTx: progress.companyRegisterTx ?? null,
       publisherRegisterTx: progress.publisherRegisterTx ?? null,
       publisherWalletTx: progress.publisherWalletTx ?? null,
-      explorer: EXPLORER,
+      companyUriTx: progress.companyUriTx ?? null,
+      publisherUriTx: progress.publisherUriTx ?? null,
+      explorer: TESTNET_EXPLORER,
     },
   }, null, 2))
   console.log(`fleet-state.json written. Company agent ${companyTokenId}. Publisher agent ${publisherTokenId}.`)
+  process.exit(0)
 }
 
 main().catch((error: unknown) => {
   const message = error instanceof Error ? error.message : "Fleet setup failed."
   console.error(message)
-  process.exitCode = 1
+  process.exit(1)
 })

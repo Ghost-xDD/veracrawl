@@ -14,6 +14,7 @@ import {
   TransactionExpiry,
   type AccountTransaction,
 } from "@concordium/web-sdk"
+import { testnetTransactionUrl } from "../protocol/format.js"
 import type { BuiltUpdate } from "./registry.js"
 
 const GRPC_HOST = "https://grpc.testnet.concordium.com"
@@ -122,6 +123,6 @@ export async function submitUpdate(
   if (summary.transactionType === "failed" || ("rejectReason" in summary && summary.rejectReason)) {
     throw new Error(`Transaction ${hashText} was rejected: ${JSON.stringify(summary.rejectReason)}`)
   }
-  console.log(`finalized ${hashText} https://testnet.ccdexplorer.io/transaction/${hashText}`)
+  console.log(`finalized ${hashText} ${testnetTransactionUrl(hashText)}`)
   return hashText
 }

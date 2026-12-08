@@ -1,3 +1,17 @@
+export const TESTNET_EXPLORER = "https://ccdexplorer.io/testnet"
+
+export function testnetTransactionUrl(hash: string): string {
+  return `${TESTNET_EXPLORER}/transaction/${hash}`
+}
+
+export function testnetBlockUrl(hash: string): string {
+  return `${TESTNET_EXPLORER}/block/${hash}`
+}
+
+export function testnetAccountUrl(address: string): string {
+  return `${TESTNET_EXPLORER}/account/${address}`
+}
+
 export function requestSignaturePayload(method: string, path: string, timestamp: string, nonce: string): string {
   return `${method}\n${path}\n${timestamp}\n${nonce}`
 }
