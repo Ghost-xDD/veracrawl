@@ -7,3 +7,4 @@ audit-receipts.jsonl
 *.tsbuildinfo
 .DS_Store
 /plans/**
+demo.md
