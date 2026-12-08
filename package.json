@@ -8,15 +8,19 @@
     "preview": "vite preview",
     "typecheck": "tsc --noEmit && tsc --noEmit -p tsconfig.node.json",
     "edge": "tsx edge/server.ts",
+    "fleet:setup": "tsx fleet/setup-fleet.ts",
     "test:edge": "tsx --test edge/app.test.ts"
   },
   "engines": {
     "node": ">=20"
   },
   "dependencies": {
+    "@concordium/web-sdk": "^12.1.0",
     "@fontsource/newsreader": "^5.2.8",
     "@fontsource/source-code-pro": "^5.2.6",
     "@fontsource/source-sans-3": "^5.2.6",
+    "@noble/curves": "^2.5.0",
+    "@noble/hashes": "^2.5.0",
     "express": "^4.21.2",
     "react": "^19.1.0",
     "react-dom": "^19.1.0",

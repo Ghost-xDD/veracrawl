@@ -3,6 +3,8 @@ dist
 .env
 *.export
 fleet-state.json
+fleet-keys.json
+fleet-progress.json
 audit-receipts.jsonl
 *.tsbuildinfo
 .DS_Store

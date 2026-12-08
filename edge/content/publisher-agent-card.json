@@ -1,7 +1,64 @@
 {
   "name": "Northline Archive",
-  "description": "Sample publisher origin gated by VeraCrawl.",
-  "protocol": "veracrawl/1.0",
-  "did": "did:ccd:testnet:sample-publisher-owner",
-  "agentId": "pending-register"
+  "description": "Publisher origin. Crawl royalties settle to the decoupled agent wallet.",
+  "url": "http://127.0.0.1:8787/.well-known/agent-card.json",
+  "version": "1.0.0",
+  "defaultInputModes": [
+    "text/markdown",
+    "application/json"
+  ],
+  "defaultOutputModes": [
+    "text/markdown",
+    "application/json"
+  ],
+  "authentication": {
+    "schemes": []
+  },
+  "skills": [
+    {
+      "id": "license-content",
+      "name": "License content",
+      "description": "Serves articles and datasets behind the VeraCrawl HTTP 402 gate.",
+      "tags": [
+        "tdm"
+      ]
+    }
+  ],
+  "capabilities": {
+    "streaming": false,
+    "pushNotifications": false,
+    "extensions": [
+      {
+        "uri": "https://docs.concordium.com/a2a-extensions/concordium-badge/v1",
+        "description": "Verified by Concordium badge — on-chain agent identity in a CIS-8004 registry",
+        "required": false,
+        "params": {
+          "tokenAddress": "ccd:4221332d34e1694168c2a0c0b3fd0f27/cis-2:JyP9YHT8kcaFYZTmwEXAc",
+          "owner": {
+            "account": "ccd:4221332d34e1694168c2a0c0b3fd0f27:3uf3zUhoF9nC7cYK6CVyWgNKoEuiqDPHLhcbc7RGbXbXgcd3Zu"
+          },
+          "agentWallet": "ccd:4221332d34e1694168c2a0c0b3fd0f27:3EgLrJfAY3wc1ymV4dHYnM8gvfPavhpsS1mAbyijNyXMsZo4aB",
+          "contracts": {
+            "cis8004": "ccd:4221332d34e1694168c2a0c0b3fd0f27:12802.0",
+            "cis8": "ccd:4221332d34e1694168c2a0c0b3fd0f27:12801.0"
+          },
+          "verify": "Resolve tokenAddress via CIS-8004 agent_of; confirm owner + status=Active + card SHA-256 == metadata_hash.",
+          "verification": {
+            "service": "Concordium Agent Registry",
+            "verifyUrl": "https://agent-registry-mcp.concordium.com/v1/badge-check/JyP9YHT8kcaFYZTmwEXAc",
+            "mcp": "https://agent-registry-mcp.concordium.com/mcp",
+            "docs": "https://docs.concordium.com/en/mainnet/technical-reference/agent-registry/concordium-badge.html"
+          }
+        }
+      }
+    ]
+  },
+  "registrations": [
+    {
+      "agentId": 2025,
+      "agentRegistry": "ccd:4221332d34e1694168c2a0c0b3fd0f27:12802.0"
+    }
+  ],
+  "did": "did:ccd:testnet:3uf3zUhoF9nC7cYK6CVyWgNKoEuiqDPHLhcbc7RGbXbXgcd3Zu",
+  "agentId": "2025"
 }

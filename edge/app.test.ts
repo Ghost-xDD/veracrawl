@@ -189,10 +189,11 @@ test("fleet state must match the publisher card", () => {
     }))
     assert.throws(() => loadSettings({ fleetStatePath: fleetPath, receipts: [] }), /do not match/)
 
+    const publisherCard = JSON.parse(readFileSync(path.join(contentDir, "publisher-agent-card.json"), "utf8")) as { did?: string; agentId?: string }
     writeFileSync(fleetPath, JSON.stringify({
       publisher: {
-        did: "did:ccd:testnet:sample-publisher-owner",
-        agentId: "pending-register",
+        did: publisherCard.did,
+        agentId: publisherCard.agentId,
         royaltyWallet: "royalty-from-fleet",
       },
       feePayer: "sponsor-from-fleet",

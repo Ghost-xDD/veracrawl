@@ -1,7 +1,64 @@
 {
   "name": "Northline Crawler",
-  "description": "Sample crawler fleet. setup-fleet.ts replaces this card with the hosted agent card.",
-  "protocol": "veracrawl/1.0",
-  "did": "did:ccd:testnet:sample-company-owner",
-  "agentId": "pending-register"
+  "description": "Commercial crawl fleet. Worker keys are bound in CIS-8 under this company agent.",
+  "url": "http://127.0.0.1:8787/.well-known/company-agent-card.json",
+  "version": "1.0.0",
+  "defaultInputModes": [
+    "text/markdown",
+    "application/json"
+  ],
+  "defaultOutputModes": [
+    "text/markdown",
+    "application/json"
+  ],
+  "authentication": {
+    "schemes": []
+  },
+  "skills": [
+    {
+      "id": "verified-crawl",
+      "name": "Verified crawl",
+      "description": "Fetches publisher content under a CrawlPass.",
+      "tags": [
+        "tdm"
+      ]
+    }
+  ],
+  "capabilities": {
+    "streaming": false,
+    "pushNotifications": false,
+    "extensions": [
+      {
+        "uri": "https://docs.concordium.com/a2a-extensions/concordium-badge/v1",
+        "description": "Verified by Concordium badge — on-chain agent identity in a CIS-8004 registry",
+        "required": false,
+        "params": {
+          "tokenAddress": "ccd:4221332d34e1694168c2a0c0b3fd0f27/cis-2:JyP9YGMepb5KiSDxnRwpQ",
+          "owner": {
+            "account": "ccd:4221332d34e1694168c2a0c0b3fd0f27:4WW84dW264774XmT5Wnf2HKEV7ZzUfxZ1m9cHaUyh2CP3ao9V2"
+          },
+          "agentWallet": "ccd:4221332d34e1694168c2a0c0b3fd0f27:4WW84dW264774XmT5Wnf2HKEV7ZzUfxZ1m9cHaUyh2CP3ao9V2",
+          "contracts": {
+            "cis8004": "ccd:4221332d34e1694168c2a0c0b3fd0f27:12802.0",
+            "cis8": "ccd:4221332d34e1694168c2a0c0b3fd0f27:12801.0"
+          },
+          "verify": "Resolve tokenAddress via CIS-8004 agent_of; confirm owner + status=Active + card SHA-256 == metadata_hash.",
+          "verification": {
+            "service": "Concordium Agent Registry",
+            "verifyUrl": "https://agent-registry-mcp.concordium.com/v1/badge-check/JyP9YGMepb5KiSDxnRwpQ",
+            "mcp": "https://agent-registry-mcp.concordium.com/mcp",
+            "docs": "https://docs.concordium.com/en/mainnet/technical-reference/agent-registry/concordium-badge.html"
+          }
+        }
+      }
+    ]
+  },
+  "registrations": [
+    {
+      "agentId": 2024,
+      "agentRegistry": "ccd:4221332d34e1694168c2a0c0b3fd0f27:12802.0"
+    }
+  ],
+  "did": "did:ccd:testnet:4WW84dW264774XmT5Wnf2HKEV7ZzUfxZ1m9cHaUyh2CP3ao9V2",
+  "agentId": "2024"
 }
