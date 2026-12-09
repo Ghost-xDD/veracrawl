@@ -1,8 +1,8 @@
 # VeraCrawl
 
-**The open licensing, payment, and compliance layer for the agentic web—built on Concordium.**
+**VeraCrawl is an open, CDN-agnostic alternative to Cloudflare’s Pay-Per-Crawl—turning passive `robots.txt` rules on any site into a non-custodial `HTTP 402` gate on Concordium with zero-gas `EURQ` settlement, free Web3 ID academic access, and signed EU AI Act compliance receipts.**
 
-VeraCrawl turns a publisher's passive `robots.txt` and W3C TDM reservation (`/.well-known/tdmrep.json`) into an enforceable **`HTTP 402 Payment Required`** edge gate:
+Cloudflare's Pay-Per-Crawl validated that AI content licensing is moving to **`HTTP 402 Payment Required`**, yet closed, invite-only rollouts lock publishers into a single CDN and custodial fiat broker, lose micro-payment margin to card fees, lack portable legal proof for **EU AI Act Article 53**, and shut out university researchers. VeraCrawl brings open `HTTP 402` rails to any CDN, Worker, or origin server:
 
 - **Zero-Gas Commercial Settlement (`0.00 CCD`):** AI fleets prove corporate `CIS-8004` / `CIS-8` worker identity and settle **`0.02 EURQ`** per 100-request `CrawlPass` through Concordium's hosted Protocol 10 `@x402` facilitator—landing directly in the publisher's decoupled `agentWallet` with zero `CCD` held by the crawler.
 - **Zero-PII Academic Exemption (`0.00 EURQ`):** University researchers clear the exact same gate for free via Concordium **Web3 ID** zero-knowledge proofs (`countryOfResidence` / institutional attributes) with zero personal data logged.
@@ -72,9 +72,9 @@ On initial pass issuance, the private verifier executes seven live checks agains
 
 ## Why Concordium
 
-| Requirement | Closed CDN Pay-Per-Crawl / Cards | EVM / Solana | Concordium + VeraCrawl |
+| Requirement | Cloudflare Pay-Per-Crawl / Cards | EVM / Solana | Concordium + VeraCrawl |
 | --- | --- | --- | --- |
-| **Access & Custody** | Invite-only silos; custodial fiat pools | Smart-contract escrow risk | Open `HTTP 402` + decoupled `agentWallet` + Q1 2027 PLLs |
+| **Access & Custody** | Invite-only CDN lock-in; custodial fiat pools | Smart-contract escrow risk | Open `HTTP 402` + decoupled `agentWallet` + Q1 2027 PLLs |
 | **Gas & Micro-Economics** | €0.85–€1.51 card fee drag | Bots must hold volatile native gas tokens | Protocol 10 + `@x402`: sponsored gas, **`0.00 CCD`** on crawler |
 | **Academic Exemption** | Blanket block or manual KYC | No protocol-level identity layer | Native **Web3 ID ZKP**: `0.00 EURQ`, zero PII stored |
 | **Fleet Governance** | Shared static API keys | Flat EOAs; full key rotation on leak | **`CIS-8004` + `CIS-8`**: revoke 1 rogue worker live in seconds |
