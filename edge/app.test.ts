@@ -60,6 +60,11 @@ test("TC-01 returns 402 bound to the served policy bytes", async () => {
     })
     const body: unknown = await article.json()
     assert.equal(article.status, 402)
+    assert.equal(article.headers.get("access-control-allow-origin"), "*")
+    assert.match(article.headers.get("access-control-expose-headers") ?? "", /X-Concordium-TDM-Receipt/)
+    const preflight = await fetch(`${url}/console/snapshot`, { method: "OPTIONS" })
+    assert.equal(preflight.status, 204)
+    assert.equal(preflight.headers.get("access-control-allow-origin"), "*")
     const challenge = parseChallenge(body)
     assert.equal(challenge.publisher.tdmPolicyHash, policyHash)
     assert.equal(challenge.x402.scheme, "exact")
@@ -173,6 +178,15 @@ test("a loopback revocation marks only that worker", async () => {
     const snapshot = parseSnapshot(await (await fetch(`${url}/console/snapshot`)).json())
     assert.equal(snapshot.workers.find((worker) => worker.alias === "worker-rogue")?.status, "revoked")
     assert.equal(snapshot.workers.find((worker) => worker.alias === "worker-alpha")?.status, "active")
+
+    const reactivated = await fetch(`${url}/internal/revocations`, {
+      method: "POST",
+      headers: { "content-type": "application/json" },
+      body: JSON.stringify({ workerKeyId: rogue, status: "active" }),
+    })
+    assert.equal(reactivated.status, 200)
+    const afterRestore = parseSnapshot(await (await fetch(`${url}/console/snapshot`)).json())
+    assert.equal(afterRestore.workers.find((worker) => worker.alias === "worker-rogue")?.status, "active")
 
     const unknown = await fetch(`${url}/internal/revocations`, {
       method: "POST",

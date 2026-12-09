@@ -37,3 +37,14 @@ export function requireEnv(name: string): string {
   if (!value) throw new Error(`${name} is empty.`)
   return value
 }
+
+export function readFleetStateText(explicitPath?: string): string | null {
+  loadProjectEnv()
+  if (explicitPath) {
+    return existsSync(explicitPath) ? readFileSync(explicitPath, "utf8") : null
+  }
+  const fromEnv = process.env.FLEET_STATE_JSON?.trim()
+  if (fromEnv) return fromEnv
+  const file = process.env.FLEET_STATE?.trim() || fleetStatePath
+  return existsSync(file) ? readFileSync(file, "utf8") : null
+}

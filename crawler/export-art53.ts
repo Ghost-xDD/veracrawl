@@ -3,7 +3,7 @@ import path from "node:path"
 import { fileURLToPath } from "node:url"
 import { contentDir } from "../edge/config.js"
 import { sha256Prefixed } from "../edge/hash.js"
-import { fleetStatePath, repoRoot } from "../fleet/env.js"
+import { readFleetStateText, repoRoot } from "../fleet/env.js"
 import { testnetTransactionUrl } from "../protocol/format.js"
 import { DEMO_RESOURCES, findDemoResource, resourcePath, type ClearanceMode, type TdmReceipt } from "../protocol/types.js"
 import { readPassKey } from "../verifier/keys.js"
@@ -244,8 +244,9 @@ function publisherPublicKey(): Uint8Array {
 }
 
 function expectedPublisher(): PublisherExpectation | null {
-  if (!existsSync(fleetStatePath)) return null
-  const parsed: unknown = JSON.parse(readFileSync(fleetStatePath, "utf8"))
+  const raw = readFleetStateText()
+  if (!raw) return null
+  const parsed: unknown = JSON.parse(raw)
   if (!isRecord(parsed) || !isRecord(parsed.publisher)) throw new Error("fleet-state.json has no publisher.")
   const { did, royaltyWallet } = parsed.publisher
   if (typeof did !== "string" || typeof royaltyWallet !== "string" || !did || !royaltyWallet) {

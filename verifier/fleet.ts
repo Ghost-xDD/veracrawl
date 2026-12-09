@@ -1,5 +1,4 @@
-import { readFileSync } from "node:fs"
-import { fleetStatePath } from "../fleet/env.js"
+import { readFleetStateText } from "../fleet/env.js"
 
 export type FleetState = {
   publisher: {
@@ -20,7 +19,9 @@ function text(record: Record<string, unknown>, key: string): string {
 }
 
 export function loadFleet(): FleetState {
-  const parsed: unknown = JSON.parse(readFileSync(fleetStatePath, "utf8"))
+  const raw = readFleetStateText()
+  if (!raw) throw new Error("fleet-state.json (or FLEET_STATE_JSON) is missing.")
+  const parsed: unknown = JSON.parse(raw)
   if (!parsed || typeof parsed !== "object") throw new Error("fleet-state.json is empty.")
   const root = parsed as { publisher?: unknown; company?: unknown }
   if (!root.publisher || typeof root.publisher !== "object" || !root.company || typeof root.company !== "object") {

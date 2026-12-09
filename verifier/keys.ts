@@ -37,6 +37,21 @@ export function seedFromPrivateJwk(jwk: JWK): Uint8Array {
 }
 
 export function readPassKey(): StoredPassKey | null {
+  const fromEnv = process.env.PASS_SIGNING_JWK?.trim()
+  if (fromEnv) {
+    const parsed: unknown = JSON.parse(fromEnv)
+    if (!parsed || typeof parsed !== "object") throw new Error("PASS_SIGNING_JWK is not a JWK object.")
+    const record = parsed as { publicJwk?: unknown; privateJwk?: unknown }
+    if (isPublicJwk(record.publicJwk) && isPrivateJwk(record.privateJwk)) {
+      return { publicJwk: record.publicJwk, privateJwk: record.privateJwk }
+    }
+    if (isPrivateJwk(parsed)) {
+      const privateJwk = parsed
+      const publicJwk: JWK = { kty: privateJwk.kty, crv: privateJwk.crv, x: privateJwk.x }
+      return { publicJwk, privateJwk }
+    }
+    throw new Error("PASS_SIGNING_JWK is not an Ed25519 key pair.")
+  }
   if (!existsSync(passKeyPath)) return null
   const parsed: unknown = JSON.parse(readFileSync(passKeyPath, "utf8"))
   if (!parsed || typeof parsed !== "object") throw new Error("verifier-key.json is not a key pair.")

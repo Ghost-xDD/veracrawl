@@ -1,10 +1,10 @@
 import { Link, useParams } from "react-router-dom"
 import { useEffect, useState } from "react"
-import { DEMO_RESOURCES, createVeraCrawlClient, resourcePath, type GateResult } from "@protocol"
+import { DEMO_RESOURCES, resourcePath, type GateResult } from "@protocol"
+import { edgeClient as client } from "../client"
 import { ErrorBlock, LoadingBlock, Paywall } from "../ui"
 
 const articles = DEMO_RESOURCES.filter((resource) => resource.kind === "article")
-const client = createVeraCrawlClient()
 
 export function IssuePage() {
   const { slug } = useParams()

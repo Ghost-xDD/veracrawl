@@ -5,7 +5,7 @@ import { AccountAddress } from "@concordium/web-sdk"
 import { TESTNET_EXPLORER } from "../protocol/format.js"
 import { accountSigningKey, createClient, locateAccounts, submitUpdate, walletFromSeed, type AccountPath } from "./chain.js"
 import { companyCardPath, fleetProgressPath, fleetStatePath, publisherCardPath, requireEnv } from "./env.js"
-import { asBuiltUpdate, CIS8, collectTokenIds, EDGE_ORIGIN, hexField, NETWORK, registryCall } from "./registry.js"
+import { asBuiltUpdate, CIS8, collectTokenIds, edgeOrigin, hexField, NETWORK, registryCall } from "./registry.js"
 import { KEY_NAMESPACE, KEY_TYPE, loadOrCreateWorkers, personalSign, type WorkerKey } from "./workers.js"
 
 type Progress = {
@@ -214,6 +214,7 @@ async function main() {
   const publisherTokenId = await ensureAgent(publisher, null, progress, "publisher")
   await bindRoyaltyWallet(publisher, royalty, publisherTokenId, progress)
 
+  const origin = edgeOrigin()
   const companyDid = `did:ccd:${NETWORK}:${company.address}`
   const publisherDid = `did:ccd:${NETWORK}:${publisher.address}`
   const companyCard = await pinCard({
@@ -225,7 +226,7 @@ async function main() {
     skillName: "Verified crawl",
     skillDescription: "Fetches publisher content under a CrawlPass.",
     cardPath: companyCardPath,
-    cardUrl: `${EDGE_ORIGIN}/.well-known/company-agent-card.json`,
+    cardUrl: `${origin}/.well-known/company-agent-card.json`,
     did: companyDid,
     agentWallet: company.address,
     savedHash: progress.companyCardHash,
@@ -241,7 +242,7 @@ async function main() {
     skillName: "License content",
     skillDescription: "Serves articles and datasets behind the VeraCrawl HTTP 402 gate.",
     cardPath: publisherCardPath,
-    cardUrl: `${EDGE_ORIGIN}/.well-known/agent-card.json`,
+    cardUrl: `${origin}/.well-known/agent-card.json`,
     did: publisherDid,
     agentWallet: royalty.address,
     savedHash: progress.publisherCardHash,

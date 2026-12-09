@@ -4,6 +4,10 @@ export const NETWORK = "testnet"
 export const CIS8 = { index: 12801, subindex: 0 }
 export const EDGE_ORIGIN = "http://127.0.0.1:8787"
 
+export function edgeOrigin(): string {
+  return (process.env.EDGE_ORIGIN?.trim() || process.env.EDGE_URL?.trim() || EDGE_ORIGIN).replace(/\/$/, "")
+}
+
 export type BuiltUpdate = {
   contract_address: { index: number; subindex: number }
   receive_name: string

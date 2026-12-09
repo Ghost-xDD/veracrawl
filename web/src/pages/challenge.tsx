@@ -1,8 +1,7 @@
 import { useEffect, useState } from "react"
-import { DEMO_RESOURCES, createVeraCrawlClient, resourcePath, type GateResult } from "@protocol"
+import { DEMO_RESOURCES, resourcePath, type GateResult } from "@protocol"
+import { edgeClient as client } from "../client"
 import { ErrorBlock, LoadingBlock, Paywall } from "../ui"
-
-const client = createVeraCrawlClient()
 
 export function ChallengePage() {
   const [path, setPath] = useState("/articles/2026-ai-report")

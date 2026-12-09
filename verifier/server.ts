@@ -111,10 +111,11 @@ async function main() {
     }
   })
 
-  const port = Number(process.env.VERIFIER_PORT ?? "8788")
-  if (!Number.isInteger(port) || port <= 0 || port > 65535) throw new Error("VERIFIER_PORT must be a TCP port.")
-  app.listen(port, "127.0.0.1", () => {
-    console.error(`VeraCrawl verifier listening on http://127.0.0.1:${port}`)
+  const port = Number(process.env.PORT ?? process.env.VERIFIER_PORT ?? "8788")
+  if (!Number.isInteger(port) || port <= 0 || port > 65535) throw new Error("VERIFIER_PORT / PORT must be a TCP port.")
+  const host = process.env.HOST?.trim() || (process.env.PORT || process.env.RAILWAY_ENVIRONMENT ? "::" : "127.0.0.1")
+  app.listen(port, host, () => {
+    console.error(`VeraCrawl verifier listening on http://${host === "::" ? "0.0.0.0" : host}:${port}`)
     console.error(`fee payer ${feePayer}`)
   })
 }

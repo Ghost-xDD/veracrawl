@@ -7,9 +7,12 @@ fleet-keys.json
 fleet-progress.json
 audit-receipts.jsonl
 verifier-key.json
+.veracrawl-passes.json
 *.tsbuildinfo
 .DS_Store
 /plans/**
 demo.md
 demo2.md
 STATUS.md
+BUILD.md
+RECORDING_SCRIPT.md

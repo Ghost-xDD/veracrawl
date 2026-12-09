@@ -1,136 +1,119 @@
 import { readFileSync } from "node:fs"
-import { AccountAddress, buildBasicAccountSigner } from "@concordium/web-sdk"
-import { ExactConcordiumScheme } from "@x402/concordium/exact/client"
-import { encodePaymentSignatureHeader } from "@x402/core/http"
-import type { PaymentRequirements } from "@x402/core/types"
-import { accountSigningKey, createClient, locateAccounts, walletFromSeed } from "../fleet/chain.js"
-import { fleetKeysPath, fleetStatePath, requireEnv } from "../fleet/env.js"
-import { PASS_AMOUNT, PASS_ASSET } from "../edge/config.js"
-import { personalSign } from "../fleet/workers.js"
-import { decodeReceiptHeader, parseChallenge, resourcePath, DEMO_RESOURCES } from "../protocol/index.js"
-import { requestSignaturePayload } from "../protocol/format.js"
+import { createClient } from "../fleet/chain.js"
+import { fleetStatePath, loadProjectEnv, requireEnv } from "../fleet/env.js"
+import { DEMO_RESOURCES, resourcePath } from "../protocol/index.js"
+import { accountLine, scrubSecrets, verifiedCrawlFetch, type CrawlMode, type WorkerAlias } from "./client.js"
 
-const seed = requireEnv("WALLET_SEED")
-let secret = ""
-
-function scrub(message: string): string {
-  let text = message.split(seed).join("[redacted]")
-  if (secret) text = text.split(secret).join("[redacted]")
-  return text.slice(0, 500)
+type CliArgs = {
+  url: string
+  worker: WorkerAlias
+  mode: CrawlMode
+  fresh: boolean
 }
 
-function workerAlpha(): { privateKeyHex: string; workerKeyId: string } {
-  const parsed = JSON.parse(readFileSync(fleetKeysPath, "utf8")) as {
-    workers?: Array<{ alias?: string; privateKeyHex?: string; workerKeyId?: string }>
+function parseArgs(argv: string[]): CliArgs {
+  loadProjectEnv()
+  let url = (process.env.EDGE_URL || "http://127.0.0.1:8787").trim()
+  let worker: WorkerAlias = "worker-alpha"
+  let mode: CrawlMode = "commercial_x402"
+  let fresh = false
+
+  for (let index = 0; index < argv.length; index += 1) {
+    const arg = argv[index]
+    if (!arg) continue
+    const next = argv[index + 1]
+    if (arg === "--url" && next) {
+      url = next.trim()
+      index += 1
+    } else if (arg.startsWith("--url=")) {
+      url = arg.slice("--url=".length).trim()
+    } else if (arg === "--worker" && next) {
+      if (next !== "worker-alpha" && next !== "worker-rogue") {
+        throw new Error(`Invalid --worker ${next}. Expected worker-alpha or worker-rogue.`)
+      }
+      worker = next
+      index += 1
+    } else if (arg.startsWith("--worker=")) {
+      const value = arg.slice("--worker=".length)
+      if (value !== "worker-alpha" && value !== "worker-rogue") {
+        throw new Error(`Invalid --worker ${value}. Expected worker-alpha or worker-rogue.`)
+      }
+      worker = value
+    } else if (arg === "--mode" && next) {
+      if (next !== "commercial_x402" && next !== "academic_zkp") {
+        throw new Error(`Invalid --mode ${next}. Expected commercial_x402 or academic_zkp.`)
+      }
+      mode = next
+      index += 1
+    } else if (arg.startsWith("--mode=")) {
+      const value = arg.slice("--mode=".length)
+      if (value !== "commercial_x402" && value !== "academic_zkp") {
+        throw new Error(`Invalid --mode ${value}. Expected commercial_x402 or academic_zkp.`)
+      }
+      mode = value
+    } else if (arg === "--fresh") {
+      fresh = true
+    } else if (arg === "--help" || arg === "-h") {
+      console.log("Usage: npm run crawl -- [--url <origin-or-resource-url>] [--worker worker-alpha|worker-rogue] [--mode commercial_x402|academic_zkp] [--fresh]")
+      process.exit(0)
+    }
   }
-  const worker = parsed.workers?.find((item) => item.alias === "worker-alpha")
-  if (!worker?.privateKeyHex || !worker.workerKeyId) throw new Error("fleet-keys.json has no worker-alpha.")
-  return { privateKeyHex: worker.privateKeyHex, workerKeyId: worker.workerKeyId }
+
+  return { url, worker, mode, fresh }
 }
 
-function signedHeaders(worker: { privateKeyHex: string; workerKeyId: string }, pathname: string, agentId: string) {
-  const timestamp = String(Math.floor(Date.now() / 1000))
-  const nonce = crypto.randomUUID()
-  const signature = personalSign(worker.privateKeyHex, Buffer.from(requestSignaturePayload("GET", pathname, timestamp, nonce)))
-  return {
-    "x-veracrawl-agent-id": agentId,
-    "x-veracrawl-worker-key": worker.workerKeyId,
-    "x-veracrawl-timestamp": timestamp,
-    "x-veracrawl-nonce": nonce,
-    "x-veracrawl-sig": signature,
+function targetUrls(rawUrl: string): string[] {
+  const parsed = new URL(rawUrl)
+  if (parsed.pathname === "/" || parsed.pathname === "") {
+    const origin = parsed.origin
+    return DEMO_RESOURCES.map((resource) => `${origin}${resourcePath(resource)}`)
   }
-}
-
-async function accountLine(client: ReturnType<typeof createClient>, address: string): Promise<string> {
-  const info = await client.getAccountInfo(AccountAddress.fromBase58(address))
-  const tokens = info.accountTokens.map((token) => `${token.id.toString()}=${token.state.balance.toString()}`).join(", ") || "none"
-  return `CCD ${info.accountAmount.toString()} tokens ${tokens}`
+  return [parsed.toString()]
 }
 
 async function main() {
-  const origin = (process.env.EDGE_URL || "http://127.0.0.1:8787").replace(/\/$/, "")
-  const paths = DEMO_RESOURCES.map((resource) => resourcePath(resource))
-  const firstPath = paths[0]
-  if (!firstPath) throw new Error("No demo resource.")
-  const firstUrl = `${origin}${firstPath}`
-  const unpaid = await fetch(firstUrl)
-  const unpaidBody: unknown = await unpaid.json()
-  if (unpaid.status !== 402) throw new Error(`Expected 402 before payment, received ${unpaid.status}.`)
-  const challenge = parseChallenge(unpaidBody)
-  if (challenge.x402.asset !== PASS_ASSET || challenge.x402.amount !== PASS_AMOUNT) {
-    throw new Error(`The gate is priced at ${challenge.x402.amount} ${challenge.x402.asset}, not ${PASS_AMOUNT} ${PASS_ASSET}.`)
+  const args = parseArgs(process.argv.slice(2))
+  const urls = targetUrls(args.url)
+  const fleet = JSON.parse(readFileSync(process.env.FLEET_STATE?.trim() || fleetStatePath, "utf8")) as {
+    publisher?: { royaltyWallet?: string }
   }
-  if (!challenge.x402.extra.feePayer) throw new Error("The 402 body has no fee payer. Start the verifier, then the edge.")
+  const royaltyAddress = fleet.publisher?.royaltyWallet
 
-  const client = createClient()
-  const crawlerAddress = requireEnv("CRAWLER_PAYMENT_ADDRESS")
-  const royalty = challenge.x402.payTo
-  console.log(`before crawler ${await accountLine(client, crawlerAddress)}`)
-  console.log(`before royalty ${await accountLine(client, royalty)}`)
+  const client = args.mode === "commercial_x402" ? createClient() : null
+  const crawlerAddress = args.mode === "commercial_x402" ? requireEnv("CRAWLER_PAYMENT_ADDRESS") : null
 
-  const wallet = walletFromSeed(seed)
-  const located = await locateAccounts(client, wallet, [crawlerAddress])
-  const account = located.get(crawlerAddress)
-  if (!account) throw new Error("The seed does not control the crawler payment account.")
-  secret = Buffer.from(accountSigningKey(wallet, account)).toString("hex")
-  const scheme = new ExactConcordiumScheme({
-    accountAddress: AccountAddress.fromBase58(account.address),
-    signer: buildBasicAccountSigner(secret),
-  })
-  const requirements: PaymentRequirements = {
-    scheme: challenge.x402.scheme,
-    network: challenge.x402.network as PaymentRequirements["network"],
-    asset: challenge.x402.asset,
-    amount: challenge.x402.amount,
-    payTo: challenge.x402.payTo,
-    maxTimeoutSeconds: challenge.x402.maxTimeoutSeconds,
-    extra: { feePayer: challenge.x402.extra.feePayer },
+  if (client && crawlerAddress && royaltyAddress) {
+    console.log(`before crawler ${await accountLine(client, crawlerAddress)}`)
+    console.log(`before royalty ${await accountLine(client, royaltyAddress)}`)
   }
-  const created = await scheme.createPaymentPayload(2, requirements)
-  const payment = encodePaymentSignatureHeader({
-    x402Version: 2,
-    accepted: requirements,
-    payload: created.payload,
-    resource: { url: firstUrl, description: "VeraCrawl crawl license", mimeType: "text/html" },
-  })
-  const fleet = JSON.parse(readFileSync(fleetStatePath, "utf8")) as { company?: { agentId?: string } }
-  const companyAgentId = fleet.company?.agentId
-  if (!companyAgentId) throw new Error("fleet-state.json has no company agent id.")
-  const worker = workerAlpha()
-  const paid = await fetch(firstUrl, {
-    headers: { ...signedHeaders(worker, firstPath, companyAgentId), "payment-signature": payment },
-    signal: AbortSignal.timeout(120_000),
-  })
-  const paidText = await paid.text()
-  if (paid.status !== 200) throw new Error(`Clearance returned ${paid.status}: ${paidText.slice(0, 300)}`)
-  const pass = paid.headers.get("x-veracrawl-pass")
-  const receipt = decodeReceiptHeader(paid.headers.get("x-concordium-tdm-receipt"))
-  if (!pass || !receipt?.authorization.settlementTxHash) throw new Error("The cleared response has no pass or settlement hash.")
-  console.log(`settled ${receipt.authorization.settlementTxHash}`)
-  console.log(receipt.authorization.explorerUrl)
-  console.log(`receipt ${receipt.receiptId}`)
 
-  for (const pathname of paths.slice(1)) {
-    const started = performance.now()
-    const response = await fetch(`${origin}${pathname}`, {
-      headers: { ...signedHeaders(worker, pathname, companyAgentId), "x-veracrawl-pass": pass },
+  for (let index = 0; index < urls.length; index += 1) {
+    const targetUrl = urls[index]!
+    const result = await verifiedCrawlFetch({
+      url: targetUrl,
+      workerAlias: args.worker,
+      mode: args.mode,
+      fresh: args.fresh && index === 0,
     })
-    const elapsed = performance.now() - started
-    if (response.status !== 200) {
-      const detail = await response.text()
-      throw new Error(`${pathname} returned ${response.status}: ${detail.slice(0, 200)}`)
-    }
-    await response.arrayBuffer()
-    console.log(`${pathname} 200 roundtrip ${elapsed.toFixed(1)}ms check ${response.headers.get("x-veracrawl-check-ms")}ms`)
+    const pathname = new URL(result.url).pathname
+    const checkText = result.checkMs !== null ? ` check ${result.checkMs.toFixed(2)}ms` : ""
+    const explorerText = result.receipt.authorization.explorerUrl
+      ? ` explorer ${result.receipt.authorization.explorerUrl}`
+      : " explorer none (academic_zkp)"
+    console.log(
+      `${pathname} ${result.status} mode=${result.clearanceMode} worker=${args.worker} pass=${result.passId} receipt=${result.receipt.receiptId} roundtrip=${result.roundtripMs.toFixed(1)}ms${checkText}${explorerText}`,
+    )
   }
 
-  console.log(`after crawler ${await accountLine(client, crawlerAddress)}`)
-  console.log(`after royalty ${await accountLine(client, royalty)}`)
+  if (client && crawlerAddress && royaltyAddress) {
+    console.log(`after crawler ${await accountLine(client, crawlerAddress)}`)
+    console.log(`after royalty ${await accountLine(client, royaltyAddress)}`)
+  }
 }
 
 main()
   .then(() => process.exit(0))
-  .catch((error) => {
-    console.error(scrub(error instanceof Error ? error.message : "Crawl failed."))
+  .catch((error: unknown) => {
+    console.error(scrubSecrets(error instanceof Error ? error.message : "Crawl failed."))
     process.exit(1)
   })

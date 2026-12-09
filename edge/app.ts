@@ -46,7 +46,7 @@ export function createApp(settings: EdgeSettings, options: CreateAppOptions = {}
   const policy = readPolicy(policyBytes)
   const policyHash = sha256Prefixed(policyBytes)
   const publisherCard = readFileSync(path.join(settings.contentDir, "publisher-agent-card.json"))
-  const companyCard = readFileSync(path.join(settings.contentDir, "company-agent-card.json"))
+  const companyCardPath = path.join(settings.contentDir, "company-agent-card.json")
   const revoked = new Set(settings.workers.filter((worker) => worker.status === "revoked").map((worker) => worker.workerKeyId))
   const consoleDir = options.distDir ?? defaultDistDir
   const consoleIndex = path.join(consoleDir, "index.html")
@@ -54,6 +54,27 @@ export function createApp(settings: EdgeSettings, options: CreateAppOptions = {}
 
   const app = express()
   app.disable("x-powered-by")
+  app.set("trust proxy", true)
+
+  const corsOrigin = process.env.CORS_ORIGIN?.trim() || "*"
+  app.use((req, res, next) => {
+    if (req.path.startsWith("/internal/")) {
+      next()
+      return
+    }
+    res.set("Access-Control-Allow-Origin", corsOrigin)
+    res.set("Access-Control-Allow-Methods", "GET, HEAD, OPTIONS")
+    res.set(
+      "Access-Control-Allow-Headers",
+      "Accept, Content-Type, X-VERACRAWL-PASS, PAYMENT-SIGNATURE, X-ZKP-PROOF, X-VERACRAWL-AGENT-ID, X-VERACRAWL-WORKER-KEY, X-VERACRAWL-TIMESTAMP, X-VERACRAWL-NONCE, X-VERACRAWL-SIG",
+    )
+    res.set("Access-Control-Expose-Headers", "X-Concordium-TDM-Receipt, X-VERACRAWL-PASS, X-Veracrawl-Check-Ms")
+    if (req.method === "OPTIONS") {
+      res.status(204).end()
+      return
+    }
+    next()
+  })
 
   app.get(["/robots.txt", "/llms.txt"], (_req, res) => {
     res.status(200).type("text/plain; charset=utf-8").send(DISCOVERY)
@@ -75,7 +96,7 @@ export function createApp(settings: EdgeSettings, options: CreateAppOptions = {}
   })
 
   app.get("/.well-known/company-agent-card.json", (_req, res) => {
-    sendFileBytes(res, companyCard, "application/json")
+    sendFileBytes(res, readFileSync(companyCardPath), "application/json")
   })
 
   app.get("/console/snapshot", (_req, res) => {
@@ -136,17 +157,30 @@ export function createApp(settings: EdgeSettings, options: CreateAppOptions = {}
       return
     }
     const workerKeyId = req.body?.workerKeyId
-    if (typeof workerKeyId !== "string" || workerKeyId.length === 0) {
-      res.status(400).json({ error: "INVALID_REQUEST", message: "workerKeyId is required." })
+    const status = req.body?.status === "active" ? "active" : req.body?.status === undefined || req.body?.status === "revoked" ? "revoked" : null
+    const previousWorkerKeyId = typeof req.body?.previousWorkerKeyId === "string" ? req.body.previousWorkerKeyId : null
+    const alias = typeof req.body?.alias === "string" ? req.body.alias : null
+    if (typeof workerKeyId !== "string" || workerKeyId.length === 0 || !status) {
+      res.status(400).json({ error: "INVALID_REQUEST", message: "workerKeyId and valid status are required." })
       return
     }
-    const known = settings.workers.some((worker) => worker.workerKeyId === workerKeyId)
-    if (!known) {
+    if (status === "active" && previousWorkerKeyId) {
+      const existing = settings.workers.find((worker) => worker.workerKeyId === previousWorkerKeyId || (alias && worker.alias === alias))
+      if (existing) {
+        revoked.delete(existing.workerKeyId)
+        existing.workerKeyId = workerKeyId
+        existing.status = "active"
+      }
+    }
+    const matched = settings.workers.find((worker) => worker.workerKeyId === workerKeyId)
+    if (!matched) {
       res.status(404).json({ error: "NOT_FOUND", message: "No worker with that key id." })
       return
     }
-    revoked.add(workerKeyId)
-    res.status(200).json({ workerKeyId, status: "revoked" })
+    if (status === "revoked") revoked.add(workerKeyId)
+    else revoked.delete(workerKeyId)
+    matched.status = status
+    res.status(200).json({ workerKeyId, status })
   })
 
   app.get(["/articles/:slug", "/datasets/:id", "/docs/:slug"], (req, res) => {

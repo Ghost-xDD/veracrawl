@@ -2,6 +2,7 @@ import { existsSync, readFileSync } from "node:fs"
 import path from "node:path"
 import { fileURLToPath } from "node:url"
 import type { JWK } from "jose"
+import { readFleetStateText } from "../fleet/env"
 import type { TdmReceipt, WorkerStatus } from "../protocol/types"
 import { createDomainVerifier, type DomainMode } from "./domain"
 
@@ -119,9 +120,9 @@ function loadReceipts(file: string): TdmReceipt[] {
 
 export function loadSettings(options: LoadSettingsOptions = {}): EdgeSettings {
   const verifier = createDomainVerifier(readDomainMode(options.domainMode))
-  const fleetPath = options.fleetStatePath ?? (process.env.FLEET_STATE?.trim() || path.resolve(edgeDir, "../fleet-state.json"))
-  const fleetExists = existsSync(fleetPath)
-  const fleet = fleetExists ? readJson<FleetFile>(fleetPath) : null
+  const fleetRaw = readFleetStateText(options.fleetStatePath)
+  const fleetExists = fleetRaw !== null
+  const fleet = fleetRaw ? JSON.parse(fleetRaw) as FleetFile : null
   const card = readJson<{ did?: string; agentId?: string }>(path.join(contentDir, "publisher-agent-card.json"))
   const publisher = {
     name: fleet?.publisher?.name || samplePublisher.name,
