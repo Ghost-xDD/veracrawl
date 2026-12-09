@@ -1,6 +1,7 @@
 import { useEffect, useState } from "react"
 import { WireError, type ConsoleSnapshot, type TdmPolicy } from "@protocol"
 import { edgeClient } from "./client"
+import { useWallet } from "./wallet"
 
 export type Desk = {
   status: "loading" | "ready" | "error"
@@ -10,16 +11,22 @@ export type Desk = {
 }
 
 export function useDesk(): Desk {
+  const { token, status: walletStatus, disconnect } = useWallet()
   const [desk, setDesk] = useState<Desk>({ status: "loading", snapshot: null, policy: null, error: null })
 
   useEffect(() => {
+    if (walletStatus !== "authenticated" || !token) return
     let cancel = false
     let cachedPolicy: TdmPolicy | null = null
 
     const load = (initial: boolean) => {
       const policyTask = cachedPolicy ? Promise.resolve(cachedPolicy) : edgeClient.policy()
-      Promise.allSettled([edgeClient.snapshot(), policyTask]).then(([snapshot, policy]) => {
+      Promise.allSettled([edgeClient.snapshot(token), policyTask]).then(([snapshot, policy]) => {
         if (cancel) return
+        if (snapshot.status === "rejected" && snapshot.reason instanceof WireError && snapshot.reason.status === 401) {
+          disconnect()
+          return
+        }
         const snapshotValue = snapshot.status === "fulfilled" ? snapshot.value : null
         const policyValue = policy.status === "fulfilled" ? policy.value : cachedPolicy
         if (policyValue) cachedPolicy = policyValue
@@ -54,7 +61,7 @@ export function useDesk(): Desk {
       window.removeEventListener("focus", onFocus)
       document.removeEventListener("visibilitychange", onFocus)
     }
-  }, [])
+  }, [disconnect, token, walletStatus])
 
   return desk
 }

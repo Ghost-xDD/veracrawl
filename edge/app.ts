@@ -4,6 +4,7 @@ import express, { type Express, type Request, type Response } from "express"
 import { WireError } from "../protocol/errors"
 import type { DemoResource, TdmPolicy } from "../protocol/types"
 import { findDemoResource } from "../protocol/types"
+import { createPublisherAuth, extractBearerToken, type CreatePublisherAuthOptions } from "./auth"
 import { absolutePolicyUrl, POLICY_PATH } from "./challenge"
 import { distDir as defaultDistDir, PASS_AMOUNT, type EdgeSettings, type WorkerRecord } from "./config"
 import { createGateState, serveProtected } from "./gate"
@@ -13,6 +14,8 @@ const DISCOVERY = "User-agent: *\nX-TDM-Policy: /.well-known/tdmrep.json\n"
 
 export type CreateAppOptions = {
   distDir?: string
+  requirePublisherAuth?: boolean
+  auth?: Partial<CreatePublisherAuthOptions>
 }
 
 function contentFile(root: string, resource: DemoResource): string {
@@ -51,6 +54,12 @@ export function createApp(settings: EdgeSettings, options: CreateAppOptions = {}
   const consoleDir = options.distDir ?? defaultDistDir
   const consoleIndex = path.join(consoleDir, "index.html")
   const gate = createGateState()
+  const requirePublisherAuth = options.requirePublisherAuth ?? process.env.PUBLISHER_AUTH === "required"
+  const auth = createPublisherAuth({
+    publisherName: settings.publisher.name,
+    publisherOwnerAccount: settings.publisher.ownerAccount,
+    ...options.auth,
+  })
 
   const app = express()
   app.disable("x-powered-by")
@@ -63,10 +72,10 @@ export function createApp(settings: EdgeSettings, options: CreateAppOptions = {}
       return
     }
     res.set("Access-Control-Allow-Origin", corsOrigin)
-    res.set("Access-Control-Allow-Methods", "GET, HEAD, OPTIONS")
+    res.set("Access-Control-Allow-Methods", "GET, POST, HEAD, OPTIONS")
     res.set(
       "Access-Control-Allow-Headers",
-      "Accept, Content-Type, X-VERACRAWL-PASS, PAYMENT-SIGNATURE, X-ZKP-PROOF, X-VERACRAWL-AGENT-ID, X-VERACRAWL-WORKER-KEY, X-VERACRAWL-TIMESTAMP, X-VERACRAWL-NONCE, X-VERACRAWL-SIG",
+      "Accept, Authorization, Content-Type, X-VERACRAWL-PASS, PAYMENT-SIGNATURE, X-ZKP-PROOF, X-VERACRAWL-AGENT-ID, X-VERACRAWL-WORKER-KEY, X-VERACRAWL-TIMESTAMP, X-VERACRAWL-NONCE, X-VERACRAWL-SIG",
     )
     res.set("Access-Control-Expose-Headers", "X-Concordium-TDM-Receipt, X-VERACRAWL-PASS, X-Veracrawl-Check-Ms")
     if (req.method === "OPTIONS") {
@@ -99,7 +108,55 @@ export function createApp(settings: EdgeSettings, options: CreateAppOptions = {}
     sendFileBytes(res, readFileSync(companyCardPath), "application/json")
   })
 
-  app.get("/console/snapshot", (_req, res) => {
+  app.post("/auth/challenge", express.json({ limit: "8kb" }), (req, res) => {
+    try {
+      const address = typeof req.body?.address === "string" ? req.body.address.trim() : ""
+      res.status(200).json(auth.issueChallenge(address))
+    } catch (error) {
+      if (error instanceof WireError) {
+        res.status(error.status).json({ error: error.code, message: error.message })
+        return
+      }
+      res.status(500).json({ error: "AUTH_ERROR", message: "Could not issue auth challenge." })
+    }
+  })
+
+  app.post("/auth/verify", express.json({ limit: "32kb" }), async (req, res) => {
+    try {
+      const result = await auth.verifyChallenge({
+        address: typeof req.body?.address === "string" ? req.body.address.trim() : "",
+        nonce: typeof req.body?.nonce === "string" ? req.body.nonce.trim() : "",
+        signature: req.body?.signature,
+      })
+      res.status(200).json(result)
+    } catch (error) {
+      if (error instanceof WireError) {
+        res.status(error.status).json({ error: error.code, message: error.message })
+        return
+      }
+      res.status(500).json({ error: "AUTH_ERROR", message: "Could not verify Concordium wallet signature." })
+    }
+  })
+
+  app.get("/auth/session", async (req, res) => {
+    const token = extractBearerToken(req)
+    const session = token ? await auth.verifySession(token) : null
+    if (!session) {
+      res.status(401).json({ error: "UNAUTHORIZED", message: "No active publisher wallet session." })
+      return
+    }
+    res.status(200).json(session)
+  })
+
+  app.get("/console/snapshot", async (req, res) => {
+    if (requirePublisherAuth) {
+      const token = extractBearerToken(req)
+      const session = token ? await auth.verifySession(token) : null
+      if (!session) {
+        res.status(401).json({ error: "UNAUTHORIZED", message: "Connect your Concordium publisher wallet to view this workspace." })
+        return
+      }
+    }
     const workers: WorkerRecord[] = settings.workers.map((worker) => ({
       alias: worker.alias,
       workerKeyId: worker.workerKeyId,

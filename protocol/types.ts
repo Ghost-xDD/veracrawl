@@ -170,6 +170,23 @@ export const DEMO_RESOURCES: readonly DemoResource[] = [
   },
 ]
 
+export type AuthChallenge = {
+  nonce: string
+  message: string
+  expiresAt: string
+}
+
+export type AuthSession = {
+  address: string
+  role: "publisher"
+  expiresAt: string
+}
+
+export type AuthVerifyResult = {
+  token: string
+  session: AuthSession
+}
+
 export function resourcePath(resource: Pick<DemoResource, "kind" | "slug">): string {
   return resource.kind === "article" ? `/articles/${resource.slug}` : `/datasets/${resource.slug}`
 }

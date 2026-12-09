@@ -1,6 +1,6 @@
 import { WireError } from "./errors"
 import { decodeReceiptHeader, parseChallenge, parsePolicy, parseSnapshot } from "./parse"
-import type { ConsoleSnapshot, PaymentRequired, TdmPolicy, TdmReceipt } from "./types"
+import type { AuthChallenge, AuthSession, AuthVerifyResult, ConsoleSnapshot, PaymentRequired, TdmPolicy, TdmReceipt } from "./types"
 
 export type GateResult =
   | { kind: "challenge"; status: 402; challenge: PaymentRequired }
@@ -30,13 +30,53 @@ export function createVeraCrawlClient(origin = "") {
   const base = originOf(origin)
 
   return {
-    async snapshot(): Promise<ConsoleSnapshot> {
-      const response = await fetch(`${base}/console/snapshot`, { headers: { accept: "application/json" } })
+    async snapshot(token?: string): Promise<ConsoleSnapshot> {
+      const headers: Record<string, string> = { accept: "application/json" }
+      if (token) headers.authorization = `Bearer ${token}`
+      const response = await fetch(`${base}/console/snapshot`, { headers })
       if (!response.ok) {
         const error = await readError(response)
         throw new WireError(error.message, response.status, error.code)
       }
       return parseSnapshot(await response.json())
+    },
+
+    async authChallenge(address: string): Promise<AuthChallenge> {
+      const response = await fetch(`${base}/auth/challenge`, {
+        method: "POST",
+        headers: { accept: "application/json", "content-type": "application/json" },
+        body: JSON.stringify({ address }),
+      })
+      if (!response.ok) {
+        const error = await readError(response)
+        throw new WireError(error.message, response.status, error.code)
+      }
+      return (await response.json()) as AuthChallenge
+    },
+
+    async authVerify(input: { address: string; nonce: string; signature: unknown }): Promise<AuthVerifyResult> {
+      const response = await fetch(`${base}/auth/verify`, {
+        method: "POST",
+        headers: { accept: "application/json", "content-type": "application/json" },
+        body: JSON.stringify(input),
+      })
+      if (!response.ok) {
+        const error = await readError(response)
+        throw new WireError(error.message, response.status, error.code)
+      }
+      return (await response.json()) as AuthVerifyResult
+    },
+
+    async authSession(token: string): Promise<AuthSession | null> {
+      const response = await fetch(`${base}/auth/session`, {
+        headers: { accept: "application/json", authorization: `Bearer ${token}` },
+      })
+      if (response.status === 401) return null
+      if (!response.ok) {
+        const error = await readError(response)
+        throw new WireError(error.message, response.status, error.code)
+      }
+      return (await response.json()) as AuthSession
     },
 
     async policy(): Promise<TdmPolicy> {

@@ -6,6 +6,9 @@ export { TESTNET_EXPLORER, formatAtomicEurr, formatUtc, requestSignaturePayload,
 export { decodeReceiptHeader, parseChallenge, parsePolicy, parseSnapshot } from "./parse"
 export { DEMO_RESOURCES, findDemoResource, resourcePath } from "./types"
 export type {
+  AuthChallenge,
+  AuthSession,
+  AuthVerifyResult,
   ClearanceMode,
   ConsoleSnapshot,
   ContractRef,

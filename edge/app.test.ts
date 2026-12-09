@@ -7,6 +7,7 @@ import { tmpdir } from "node:os"
 import path from "node:path"
 import assert from "node:assert/strict"
 import test from "node:test"
+import { AccountAddress } from "@concordium/web-sdk"
 import { secp256k1 } from "@noble/curves/secp256k1.js"
 import { exportJWK, generateKeyPair } from "jose"
 import type { Express } from "express"
@@ -413,4 +414,100 @@ test("a cleared pass serves the body and the next request stays on the edge", as
     await once(verifier, "close")
     rmSync(dir, { recursive: true, force: true })
   }
+})
+
+test("Concordium wallet challenge-response authenticates the publisher owner and gates /console/snapshot when required", async () => {
+  const ownerAddress = AccountAddress.fromBuffer(new Uint8Array(32).fill(1).buffer).address
+  const strangerAddress = AccountAddress.fromBuffer(new Uint8Array(32).fill(2).buffer).address
+  const settings = loadSettings({ receipts: [], domainMode: "dns_well_known" })
+  settings.publisher.ownerAccount = ownerAddress
+
+  const app = createApp(settings, {
+    distDir: path.join(tmpdir(), "veracrawl-no-console"),
+    requirePublisherAuth: true,
+    auth: {
+      sessionSecret: "test-session-secret-for-concordium-auth",
+      verifySignature: async ({ address, signature }) => {
+        const sig = signature as { valid?: boolean } | undefined
+        return address === ownerAddress && sig?.valid === true
+      },
+    },
+  })
+
+  await withServer(app, async (url) => {
+    const unauthSnapshot = await fetch(`${url}/console/snapshot`)
+    assert.equal(unauthSnapshot.status, 401)
+
+    const unauthSession = await fetch(`${url}/auth/session`)
+    assert.equal(unauthSession.status, 401)
+
+    const badAddr = await fetch(`${url}/auth/challenge`, {
+      method: "POST",
+      headers: { "content-type": "application/json" },
+      body: JSON.stringify({ address: "not-a-concordium-address" }),
+    })
+    assert.equal(badAddr.status, 400)
+
+    const forbidden = await fetch(`${url}/auth/challenge`, {
+      method: "POST",
+      headers: { "content-type": "application/json" },
+      body: JSON.stringify({ address: strangerAddress }),
+    })
+    assert.equal(forbidden.status, 403)
+
+    const challengeRes = await fetch(`${url}/auth/challenge`, {
+      method: "POST",
+      headers: { "content-type": "application/json" },
+      body: JSON.stringify({ address: ownerAddress }),
+    })
+    assert.equal(challengeRes.status, 200)
+    const challenge = (await challengeRes.json()) as { nonce: string; message: string; expiresAt: string }
+    assert.ok(challenge.nonce)
+    assert.match(challenge.message, new RegExp(ownerAddress))
+
+    const badSig = await fetch(`${url}/auth/verify`, {
+      method: "POST",
+      headers: { "content-type": "application/json" },
+      body: JSON.stringify({ address: ownerAddress, nonce: challenge.nonce, signature: { valid: false } }),
+    })
+    assert.equal(badSig.status, 401)
+
+    // Nonce is single-use, so replaying it after a failed attempt must fail.
+    const replay = await fetch(`${url}/auth/verify`, {
+      method: "POST",
+      headers: { "content-type": "application/json" },
+      body: JSON.stringify({ address: ownerAddress, nonce: challenge.nonce, signature: { valid: true } }),
+    })
+    assert.equal(replay.status, 401)
+
+    const freshChallenge = (await (
+      await fetch(`${url}/auth/challenge`, {
+        method: "POST",
+        headers: { "content-type": "application/json" },
+        body: JSON.stringify({ address: ownerAddress }),
+      })
+    ).json()) as { nonce: string }
+
+    const verifiedRes = await fetch(`${url}/auth/verify`, {
+      method: "POST",
+      headers: { "content-type": "application/json" },
+      body: JSON.stringify({ address: ownerAddress, nonce: freshChallenge.nonce, signature: { valid: true } }),
+    })
+    assert.equal(verifiedRes.status, 200)
+    const verified = (await verifiedRes.json()) as { token: string; session: { address: string; role: string } }
+    assert.equal(verified.session.address, ownerAddress)
+    assert.equal(verified.session.role, "publisher")
+
+    const sessionRes = await fetch(`${url}/auth/session`, {
+      headers: { authorization: `Bearer ${verified.token}` },
+    })
+    assert.equal(sessionRes.status, 200)
+    assert.equal(((await sessionRes.json()) as { address: string }).address, ownerAddress)
+
+    const authSnapshot = await fetch(`${url}/console/snapshot`, {
+      headers: { authorization: `Bearer ${verified.token}` },
+    })
+    assert.equal(authSnapshot.status, 200)
+    assert.equal(parseSnapshot(await authSnapshot.json()).publisher.ownerAccount, ownerAddress)
+  })
 })

@@ -14,10 +14,51 @@ function sendJson(res: { statusCode: number; setHeader: (name: string, value: st
   res.end(JSON.stringify(body))
 }
 
+function readBody(req: NodeJS.ReadableStream): Promise<Buffer> {
+  return new Promise((resolve, reject) => {
+    const chunks: Buffer[] = []
+    req.on("data", (chunk: Buffer | string) => chunks.push(typeof chunk === "string" ? Buffer.from(chunk) : chunk))
+    req.on("end", () => resolve(Buffer.concat(chunks)))
+    req.on("error", reject)
+  })
+}
+
 function edgeDevStub(): Plugin {
-  const handle = (url: string | undefined, res: { statusCode: number; setHeader: (name: string, value: string) => void; end: (body: string) => void }, next: () => void) => {
+  const devTokens = new Map<string, { address: string; role: "publisher"; expiresAt: string }>()
+  const handle = async (
+    req: NodeJS.ReadableStream & { url?: string; method?: string; headers?: Record<string, string | string[] | undefined> },
+    res: { statusCode: number; setHeader: (name: string, value: string) => void; end: (body: string) => void },
+    next: () => void,
+  ) => {
     if (process.env.EDGE_URL) return next()
-    const pathname = new URL(url ?? "/", "http://localhost").pathname
+    const pathname = new URL(req.url ?? "/", "http://localhost").pathname
+    if (pathname === "/auth/challenge" && req.method === "POST") {
+      const body = JSON.parse((await readBody(req)).toString("utf8") || "{}") as { address?: string }
+      const address = body.address ?? ""
+      const nonce = Math.random().toString(16).slice(2).padEnd(32, "0")
+      const expiresAt = new Date(Date.now() + 300_000).toISOString()
+      return sendJson(res, 200, {
+        nonce,
+        message: `VeraCrawl Publisher Workspace\nSign in to manage ${snapshot.publisher.name}\n\nAccount: ${address}\nNonce: ${nonce}\nIssued: ${new Date().toISOString()}`,
+        expiresAt,
+      })
+    }
+    if (pathname === "/auth/verify" && req.method === "POST") {
+      const body = JSON.parse((await readBody(req)).toString("utf8") || "{}") as { address?: string }
+      const address = body.address ?? snapshot.publisher.ownerAccount
+      const expiresAt = new Date(Date.now() + 12 * 3600_000).toISOString()
+      const token = `dev-stub-${Date.now()}`
+      const session = { address, role: "publisher" as const, expiresAt }
+      devTokens.set(token, session)
+      return sendJson(res, 200, { token, session })
+    }
+    if (pathname === "/auth/session") {
+      const auth = String(req.headers?.authorization ?? "")
+      const token = auth.replace(/^Bearer\s+/i, "").trim()
+      const session = devTokens.get(token)
+      if (!session) return sendJson(res, 401, { error: "UNAUTHORIZED", message: "No active publisher wallet session." })
+      return sendJson(res, 200, session)
+    }
     if (pathname === "/console/snapshot") return sendJson(res, 200, snapshot)
     if (pathname === "/.well-known/tdm-policy.json") return sendJson(res, 200, policy)
     if (pathname === "/.well-known/tdmrep.json") {
@@ -49,19 +90,32 @@ function edgeDevStub(): Plugin {
   return {
     name: "veracrawl-edge-stub",
     configureServer(server) {
-      server.middlewares.use((req, res, next) => handle(req.url, res, next))
+      server.middlewares.use((req, res, next) => void handle(req, res, next))
     },
     configurePreviewServer(server) {
-      server.middlewares.use((req, res, next) => handle(req.url, res, next))
+      server.middlewares.use((req, res, next) => void handle(req, res, next))
     },
   }
 }
 
-async function proxyToEdge(url: string, res: { statusCode: number; setHeader: (name: string, value: string) => void; end: (body: Buffer | string) => void }) {
+async function proxyToEdge(
+  req: NodeJS.ReadableStream & { url?: string; method?: string; headers: Record<string, string | string[] | undefined> },
+  res: { statusCode: number; setHeader: (name: string, value: string) => void; end: (body: Buffer | string) => void },
+) {
   const target = process.env.EDGE_URL
   if (!target) return false
   try {
-    const response = await fetch(new URL(url, target))
+    const method = req.method ?? "GET"
+    const headers: Record<string, string> = {}
+    if (typeof req.headers.accept === "string") headers.accept = req.headers.accept
+    if (typeof req.headers["content-type"] === "string") headers["content-type"] = req.headers["content-type"]
+    if (typeof req.headers.authorization === "string") headers.authorization = req.headers.authorization
+    const body = method !== "GET" && method !== "HEAD" ? await readBody(req) : undefined
+    const response = await fetch(new URL(req.url ?? "/", target), {
+      method,
+      headers,
+      body: body ? new Uint8Array(body) : undefined,
+    })
     res.statusCode = response.status
     const type = response.headers.get("content-type")
     if (type) res.setHeader("content-type", type)
@@ -86,9 +140,16 @@ function edgeProxy(): Plugin {
       server.middlewares.use(async (req, res, next) => {
         if (!process.env.EDGE_URL) return next()
         const pathname = new URL(req.url ?? "/", "http://localhost").pathname
-        const proxied = pathname === "/console/snapshot" || pathname.startsWith("/.well-known/") || pathname.startsWith("/articles/") || pathname.startsWith("/datasets/") || pathname === "/robots.txt" || pathname === "/llms.txt"
+        const proxied =
+          pathname === "/console/snapshot" ||
+          pathname.startsWith("/auth/") ||
+          pathname.startsWith("/.well-known/") ||
+          pathname.startsWith("/articles/") ||
+          pathname.startsWith("/datasets/") ||
+          pathname === "/robots.txt" ||
+          pathname === "/llms.txt"
         if (!proxied) return next()
-        await proxyToEdge(req.url ?? "/", res)
+        await proxyToEdge(req, res)
       })
     },
   }
