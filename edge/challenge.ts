@@ -1,6 +1,6 @@
 import { createHash } from "node:crypto"
 import type { PaymentRequired, TdmPolicy } from "../protocol/types"
-import type { EdgeSettings } from "./config"
+import { PASS_ASSET, type EdgeSettings } from "./config"
 
 export const ZKP_VERIFIER_URL = "https://web3id-verifier.testnet.concordium.com/v0/verify"
 export const POLICY_PATH = "/.well-known/tdm-policy.json"
@@ -33,7 +33,7 @@ export function challengeFor(
     x402: {
       scheme: "exact",
       network: settings.network,
-      asset: "EURR",
+      asset: PASS_ASSET,
       amount: policy.price.amount,
       displayAmount: policy.price.displayAmount,
       payTo: settings.publisher.royaltyWallet,

@@ -1,10 +1,12 @@
 import { existsSync, readFileSync } from "node:fs"
 import path from "node:path"
 import express, { type Express, type Request, type Response } from "express"
+import { WireError } from "../protocol/errors"
 import type { DemoResource, TdmPolicy } from "../protocol/types"
 import { findDemoResource } from "../protocol/types"
-import { absolutePolicyUrl, challengeFor, POLICY_PATH } from "./challenge"
+import { absolutePolicyUrl, POLICY_PATH } from "./challenge"
 import { distDir as defaultDistDir, PASS_AMOUNT, type EdgeSettings, type WorkerRecord } from "./config"
+import { createGateState, serveProtected } from "./gate"
 import { sha256Prefixed } from "./hash"
 
 const DISCOVERY = "User-agent: *\nX-TDM-Policy: /.well-known/tdmrep.json\n"
@@ -21,17 +23,13 @@ function contentFile(root: string, resource: DemoResource): string {
 
 function readPolicy(bytes: Buffer): TdmPolicy {
   const policy = JSON.parse(bytes.toString("utf8")) as TdmPolicy
-  if (policy?.protocol !== "veracrawl/1.0" || policy.price?.asset !== "EURR") {
+  if (policy?.protocol !== "veracrawl/1.0" || policy.price?.asset !== "EURQ") {
     throw new Error("tdm-policy.json is not a VeraCrawl policy.")
   }
   if (policy.price.amount !== PASS_AMOUNT || policy.price.quotaRequests !== 100 || policy.price.ttlSeconds !== 900) {
     throw new Error("tdm-policy.json price does not match the testnet gate (20000 / 100 / 900).")
   }
   return policy
-}
-
-function hasClearance(req: Request): boolean {
-  return Boolean(req.get("payment-signature") || req.get("x-zkp-proof") || req.get("x-veracrawl-pass"))
 }
 
 function isLoopback(req: Request): boolean {
@@ -52,6 +50,7 @@ export function createApp(settings: EdgeSettings, options: CreateAppOptions = {}
   const revoked = new Set(settings.workers.filter((worker) => worker.status === "revoked").map((worker) => worker.workerKeyId))
   const consoleDir = options.distDir ?? defaultDistDir
   const consoleIndex = path.join(consoleDir, "index.html")
+  const gate = createGateState()
 
   const app = express()
   app.disable("x-powered-by")
@@ -89,7 +88,7 @@ export function createApp(settings: EdgeSettings, options: CreateAppOptions = {}
       generatedAt: new Date().toISOString(),
       source: "edge",
       health: {
-        grpc: "unknown",
+        grpc: settings.grpc,
         cis8004: { index: 12802, subindex: 0 },
         cis8: { index: 12801, subindex: 0 },
         facilitatorUrl: settings.facilitatorUrl,
@@ -109,7 +108,7 @@ export function createApp(settings: EdgeSettings, options: CreateAppOptions = {}
       company: settings.company,
       pass: { quotaRequests: policy.price.quotaRequests, ttlSeconds: policy.price.ttlSeconds },
       price: {
-        asset: "EURR",
+        asset: policy.price.asset,
         amount: policy.price.amount,
         displayAmount: policy.price.displayAmount,
         network: settings.network,
@@ -157,14 +156,14 @@ export function createApp(settings: EdgeSettings, options: CreateAppOptions = {}
       res.status(404).json({ error: "NOT_FOUND", message: "No fixture for this path." })
       return
     }
-    if (hasClearance(req)) {
-      const message = settings.verifierUrl
-        ? "Clearance headers are not settled on the edge. Stopped before serving the body."
-        : "The verifier is not configured. The edge will not invent a CrawlPass."
-      res.status(503).json({ error: "VERIFIER_UNAVAILABLE", message })
-      return
-    }
-    res.status(402).json(challengeFor(settings, policy, policyHash, req.path, absolutePolicyUrl(req.protocol, req.get("host"))))
+    const type = resource.kind === "article" ? "text/html; charset=utf-8" : "application/json"
+    void serveProtected(req, res, settings, gate, policy, policyHash, revoked, file, type).catch((error: unknown) => {
+      if (res.headersSent) return
+      const status = error instanceof WireError ? error.status : 503
+      const code = error instanceof WireError ? error.code : "VERIFIER_UNAVAILABLE"
+      const message = error instanceof WireError ? error.message : "The edge stopped before serving the body."
+      res.status(status).json({ error: code, message })
+    })
   })
 
   app.use((_req, res) => {
