@@ -64,52 +64,59 @@ function WalletGate() {
           : "Connect Concordium Wallet"
 
   return (
-    <section className="vc-card vc-auth-card" aria-labelledby="wallet-gate-title">
-      <span className="vc-kicker">Publisher authentication</span>
-      <h1 id="wallet-gate-title" style={{ marginTop: 8, marginBottom: 8, fontFamily: "var(--serif)", fontSize: 34, fontWeight: 500, letterSpacing: "-0.03em" }}>
-        Connect Concordium Wallet
-      </h1>
-      <p>
-        {hasAccount && wallet.connectedAddress
-          ? `Wallet ${shortAddress(wallet.connectedAddress)} is connected. Sign the one-time challenge to unlock the workspace (off-chain, 0 CCD).`
-          : "Connect your publisher Concordium account and sign a one-time challenge to open the workspace (off-chain, 0 CCD)."}
-      </p>
-      {wallet.error ? <ErrorBlock title="Wallet sign-in failed" detail={wallet.error} /> : null}
-      {!wallet.walletInstalled ? (
-        <div className="vc-banner" style={{ marginTop: 14, marginBottom: 0 }}>
-          Concordium Browser Wallet was not detected.{" "}
-          <a
-            className="vc-textlink"
-            href="https://developer.concordium.software/en/mainnet/net/guides/browser-wallet-setup.html"
-            target="_blank"
-            rel="noreferrer"
-          >
-            Install Concordium Wallet
-          </a>{" "}
-          and reload this page.
+    <div className="vc-auth-wrap">
+      <section className="vc-card vc-auth-card" aria-labelledby="wallet-gate-title">
+        <span className="vc-eyebrow">Publisher workspace · Concordium testnet</span>
+        <h1 id="wallet-gate-title">
+          {hasAccount ? "Verify publisher account" : "Connect Concordium Wallet"}
+        </h1>
+        <p>
+          {hasAccount && wallet.connectedAddress
+            ? `Wallet ${shortAddress(wallet.connectedAddress)} is connected. Sign a one-time off-chain challenge to unlock the workspace.`
+            : "Connect your publisher Concordium account and sign a one-time off-chain challenge to open the workspace."}
+        </p>
+        <div className="vc-auth-steps">
+          <span>{hasAccount ? "✓ 1. Connected" : "1. Connect wallet"}</span>
+          <span>→</span>
+          <strong>{hasAccount ? "2. Sign challenge (0 CCD)" : "2. Sign challenge (0 CCD)"}</strong>
         </div>
-      ) : null}
-      <div className="vc-auth-actions">
-        <button
-          type="button"
-          className="vc-primary-btn"
-          disabled={busy}
-          onClick={() => void (hasAccount ? wallet.signIn() : wallet.connect())}
-        >
-          {buttonLabel}
-        </button>
-        {hasAccount ? (
-          <>
-            <button type="button" className="vc-button" disabled={busy} onClick={() => void wallet.connect(true)}>
-              Switch account
-            </button>
-            <button type="button" className="vc-button" disabled={busy} onClick={wallet.disconnect}>
-              Disconnect
-            </button>
-          </>
+        {wallet.error ? <ErrorBlock title="Wallet sign-in failed" detail={wallet.error} /> : null}
+        {!wallet.walletInstalled ? (
+          <div className="vc-banner" style={{ marginTop: 14, marginBottom: 0 }}>
+            Concordium Browser Wallet was not detected.{" "}
+            <a
+              className="vc-textlink"
+              href="https://developer.concordium.software/en/mainnet/net/guides/browser-wallet-setup.html"
+              target="_blank"
+              rel="noreferrer"
+            >
+              Install Concordium Wallet
+            </a>{" "}
+            and reload this page.
+          </div>
         ) : null}
-      </div>
-    </section>
+        <div className="vc-auth-actions">
+          <button
+            type="button"
+            className="vc-primary-btn"
+            disabled={busy}
+            onClick={() => void (hasAccount ? wallet.signIn() : wallet.connect())}
+          >
+            {buttonLabel}
+          </button>
+          {hasAccount ? (
+            <>
+              <button type="button" className="vc-secondary-btn sm" disabled={busy} onClick={() => void wallet.connect(true)}>
+                Switch account
+              </button>
+              <button type="button" className="vc-button" disabled={busy} onClick={wallet.disconnect}>
+                Disconnect
+              </button>
+            </>
+          ) : null}
+        </div>
+      </section>
+    </div>
   )
 }
 
@@ -121,11 +128,12 @@ function Shell() {
       <a className="vc-skip" href="#content">
         Skip to content
       </a>
-      <div className="vc-shell">
-        <header className="vc-top">
+      <header className="vc-header">
+        <div className="vc-top">
           <NavLink className="vc-brand" to="/" end>
+            <i className="vc-logo-mark" aria-hidden="true" />
             <strong>VeraCrawl</strong>
-            <span>Publisher console</span>
+            <span className="vc-brand-badge">Console</span>
           </NavLink>
           <div className="vc-wallet-bar">
             {wallet.status === "authenticated" && wallet.session ? (
@@ -137,23 +145,36 @@ function Shell() {
                     </NavLink>
                   ))}
                 </nav>
-                <span className="vc-wallet-pill" title={wallet.session.address}>
-                  <i aria-hidden="true" />
-                  {shortAddress(wallet.session.address)}
-                </span>
-                <button type="button" className="vc-button" onClick={wallet.disconnect}>
-                  Disconnect
-                </button>
+                <div className="vc-wallet-cluster">
+                  <span className="vc-wallet-pill" title={wallet.session.address}>
+                    <i aria-hidden="true" />
+                    {shortAddress(wallet.session.address)}
+                  </span>
+                  <button type="button" className="vc-secondary-btn sm" onClick={wallet.disconnect}>
+                    Disconnect
+                  </button>
+                </div>
               </>
-            ) : null}
+            ) : (
+              <a className="vc-secondary-btn sm" href="/">
+                Back to overview
+              </a>
+            )}
           </div>
-        </header>
+        </div>
+      </header>
+      <div className="vc-shell">
         <main className="vc-main" id="content">
           <WalletGate />
         </main>
         <footer className="vc-footer">
           <span>veracrawl/1.0 · Concordium testnet</span>
-          <span>This browser does not hold the facilitator key.</span>
+          <div className="vc-footer-links">
+            <a className="vc-textlink" href="/">
+              Overview
+            </a>
+            <span>This browser does not hold the facilitator key.</span>
+          </div>
         </footer>
       </div>
     </div>

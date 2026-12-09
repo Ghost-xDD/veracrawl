@@ -58,15 +58,15 @@ export function ChallengePage() {
         }}
       >
         <label htmlFor="custom-path">Any other path</label>
-        <div style={{ display: "flex", gap: 12, marginTop: 8 }}>
+        <div style={{ display: "flex", gap: 12, marginTop: 10 }}>
           <input
             id="custom-path"
+            className="vc-input"
             value={custom}
             onChange={(event) => setCustom(event.target.value)}
             placeholder="/articles/missing"
-            style={{ flex: 1, font: "inherit", padding: "8px 10px", border: "1px solid var(--line)", background: "var(--sheet)" }}
           />
-          <button className="vc-button" type="submit">
+          <button className="vc-secondary-btn" type="submit">
             Fetch
           </button>
         </div>
