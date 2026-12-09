@@ -3,40 +3,31 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>VeraCrawl — Verified crawling. Paid at the edge.</title>
-<meta name="description" content="VeraCrawl turns robots.txt into an enforceable license. HTTP 402 at the Cloudflare edge, identity-verified AI agents, EURQ settlement on Concordium, signed compliance receipts.">
+<title>VeraCrawl — Turn AI scraping into licensed, paid retrieval.</title>
+<meta name="description" content="Open HTTP 402 pay-per-crawl gate on Concordium. Direct EURQ royalties with zero gas, free zero-PII academic access, and signed EU AI Act compliance receipts on any edge.">
 <style>
 :root {
-  --bg: #f6f3ec;
-  --bg-alt: #efeae0;
-  --surface: #fffdf9;
-  --surface-tint: #eaf4f0;
-  --ink: #161816;
-  --ink-soft: #2c302d;
-  --muted: #5d625d;
-  --line: #dfd8ca;
-  --line-strong: #c6beae;
+  --bg: #f7f5f0;
+  --surface: #ffffff;
+  --surface-soft: #f0ede6;
+  --ink: #141615;
+  --muted: #5c615d;
+  --line: #e3ded4;
+  --line-strong: #cbc4b6;
   --accent: #0e5b4a;
-  --accent-hover: #0a4639;
+  --accent-hover: #0a4538;
   --accent-bright: #5ce0b8;
-  --accent-soft: #dff0ea;
+  --accent-tint: #e8f3ef;
   --dark: #101715;
   --dark-elev: #16201d;
   --dark-line: #24332e;
-  --dark-muted: #95a7a0;
-  --danger: #9e2f2b;
-  --danger-bg: #faeae8;
-  --ok: #136847;
-  --ok-bg: #e3f4ec;
-  --radius-sm: 8px;
-  --radius: 14px;
-  --radius-lg: 20px;
-  --shadow-sm: 0 1px 2px rgba(22, 24, 22, 0.04), 0 4px 12px rgba(22, 24, 22, 0.03);
-  --shadow-md: 0 2px 6px rgba(22, 24, 22, 0.05), 0 18px 40px -12px rgba(16, 23, 21, 0.09);
-  --shadow-lg: 0 8px 20px rgba(16, 23, 21, 0.08), 0 28px 60px -16px rgba(16, 23, 21, 0.18);
+  --dark-muted: #93a59e;
+  --radius: 16px;
+  --shadow-sm: 0 1px 2px rgba(20, 22, 21, 0.04), 0 6px 16px -6px rgba(20, 22, 21, 0.05);
+  --shadow-lg: 0 12px 28px -8px rgba(16, 23, 21, 0.12), 0 32px 64px -20px rgba(16, 23, 21, 0.18);
   --serif: "Newsreader", "Iowan Old Style", "Palatino Linotype", Palatino, Charter, Georgia, serif;
-  --sans: "Source Sans 3", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
-  --mono: "Source Code Pro", "SF Mono", "JetBrains Mono", ui-monospace, Menlo, Consolas, monospace;
+  --sans: "Source Sans 3", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+  --mono: "Source Code Pro", "SF Mono", "JetBrains Mono", ui-monospace, Menlo, monospace;
 }
 
 * { box-sizing: border-box; margin: 0; padding: 0; }
@@ -44,51 +35,27 @@ html { scroll-behavior: smooth; }
 body {
   font-family: var(--sans);
   background:
-    radial-gradient(960px 460px at 78% -4%, rgba(14, 91, 74, 0.09), transparent 65%),
-    radial-gradient(760px 380px at 12% 4%, rgba(198, 190, 174, 0.25), transparent 60%),
+    radial-gradient(900px 420px at 75% 0%, rgba(14, 91, 74, 0.07), transparent 65%),
     var(--bg);
   color: var(--ink);
-  line-height: 1.6;
+  line-height: 1.58;
   font-size: 16.5px;
   -webkit-font-smoothing: antialiased;
 }
 a { color: inherit; }
 ::selection { background: var(--accent); color: #fff; }
-.wrap { max-width: 1200px; margin: 0 auto; padding: 0 28px; }
-.mono { font-family: var(--mono); }
-.tag {
-  font-family: var(--mono);
-  font-size: 11.5px;
-  letter-spacing: 0.08em;
-  text-transform: uppercase;
-  font-weight: 600;
-}
+.wrap { max-width: 1120px; margin: 0 auto; padding: 0 28px; }
 code {
   font-family: var(--mono);
-  font-size: 0.88em;
-  background: rgba(22, 24, 22, 0.055);
+  font-size: 0.86em;
+  background: rgba(20, 22, 21, 0.055);
   padding: 2px 6px;
   border-radius: 5px;
 }
 
-/* subtle top protocol ticker */
-.ticker {
-  background: var(--dark);
-  color: #d7e5df;
-  border-bottom: 1px solid var(--dark-line);
-  overflow: hidden;
-  white-space: nowrap;
-  font-size: 11px;
-  letter-spacing: 0.1em;
-}
-.ticker div { display: inline-block; padding: 9px 0; animation: tick 46s linear infinite; }
-.ticker span { margin: 0 22px; }
-.ticker .dot { color: var(--accent-bright); margin: 0 4px; }
-@keyframes tick { to { transform: translateX(-50%); } }
-
-/* frosted sticky nav */
+/* nav */
 nav {
-  background: rgba(246, 243, 236, 0.82);
+  background: rgba(247, 245, 240, 0.84);
   backdrop-filter: blur(14px);
   -webkit-backdrop-filter: blur(14px);
   border-bottom: 1px solid var(--line);
@@ -96,33 +63,31 @@ nav {
   top: 0;
   z-index: 20;
 }
-nav .wrap { display: flex; align-items: center; justify-content: space-between; height: 68px; }
+nav .wrap { display: flex; align-items: center; justify-content: space-between; height: 66px; }
 .logo {
   font-family: var(--serif);
   font-weight: 600;
-  font-size: 24px;
+  font-size: 23px;
   letter-spacing: -0.025em;
   text-decoration: none;
   display: flex;
   align-items: center;
-  gap: 11px;
-  color: var(--ink);
+  gap: 10px;
 }
 .logo i {
-  width: 22px;
-  height: 22px;
+  width: 20px;
+  height: 20px;
   border-radius: 6px;
-  background: linear-gradient(135deg, var(--accent) 0%, #19856d 100%);
-  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.3), 0 2px 6px rgba(14, 91, 74, 0.25);
+  background: linear-gradient(135deg, var(--accent), #19856d);
   display: inline-block;
   position: relative;
 }
 .logo i::after {
   content: "";
   position: absolute;
-  inset: 6px;
+  inset: 5px;
   border-radius: 2px;
-  border: 1.5px solid #fffdf9;
+  border: 1.5px solid #fff;
 }
 nav ul { display: flex; gap: 30px; list-style: none; }
 nav ul a {
@@ -130,7 +95,7 @@ nav ul a {
   font-weight: 500;
   color: var(--muted);
   text-decoration: none;
-  transition: color 0.16s ease;
+  transition: color 0.15s;
 }
 nav ul a:hover { color: var(--ink); }
 
@@ -139,101 +104,81 @@ nav ul a:hover { color: var(--ink); }
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  gap: 8px;
-  font-family: var(--sans);
   font-weight: 600;
   font-size: 14.5px;
   text-decoration: none;
-  padding: 12px 22px;
+  padding: 11px 22px;
   border-radius: 999px;
   border: 1px solid var(--line-strong);
   background: var(--surface);
   color: var(--ink);
   box-shadow: var(--shadow-sm);
-  transition: transform 0.16s ease, box-shadow 0.16s ease, background 0.16s ease, border-color 0.16s ease;
-  cursor: pointer;
+  transition: transform 0.15s, background 0.15s, border-color 0.15s;
 }
-.btn:hover {
-  transform: translateY(-1px);
-  box-shadow: var(--shadow-md);
-  border-color: var(--ink-soft);
-}
+.btn:hover { transform: translateY(-1px); border-color: var(--ink); }
 .btn.primary {
   background: var(--accent);
   border-color: var(--accent);
   color: #fff;
-  box-shadow: 0 2px 8px rgba(14, 91, 74, 0.22), inset 0 1px 0 rgba(255, 255, 255, 0.16);
 }
-.btn.primary:hover {
-  background: var(--accent-hover);
-  border-color: var(--accent-hover);
-}
-.btn.nav-cta { padding: 8px 18px; font-size: 13.5px; }
+.btn.primary:hover { background: var(--accent-hover); border-color: var(--accent-hover); }
+.btn.sm { padding: 8px 18px; font-size: 13.5px; }
 
 /* hero */
-.hero { padding: 76px 0 88px; border-bottom: 1px solid var(--line); }
-.hero .wrap {
+.hero { padding: 84px 0 76px; }
+.hero-grid {
   display: grid;
-  grid-template-columns: 1.06fr 0.94fr;
+  grid-template-columns: 1.05fr 0.95fr;
   gap: 56px;
   align-items: center;
 }
-.badge {
+.eyebrow {
   display: inline-flex;
   align-items: center;
   gap: 8px;
-  border: 1px solid var(--line-strong);
-  background: var(--surface);
+  font-family: var(--mono);
+  font-size: 11.5px;
+  font-weight: 600;
+  letter-spacing: 0.07em;
+  text-transform: uppercase;
   color: var(--accent);
-  padding: 6px 13px;
-  border-radius: 999px;
-  margin-bottom: 24px;
-  box-shadow: var(--shadow-sm);
+  margin-bottom: 20px;
 }
-.badge::before {
+.eyebrow::before {
   content: "";
   width: 7px;
   height: 7px;
   border-radius: 50%;
-  background: #18a97c;
-  box-shadow: 0 0 0 3px rgba(24, 169, 124, 0.18);
+  background: #17a679;
+  box-shadow: 0 0 0 3px rgba(23, 166, 121, 0.18);
 }
 h1 {
   font-family: var(--serif);
-  font-size: clamp(44px, 5.8vw, 76px);
-  line-height: 1.02;
+  font-size: clamp(42px, 5.2vw, 66px);
+  line-height: 1.04;
   font-weight: 500;
-  letter-spacing: -0.03em;
-  color: var(--ink);
+  letter-spacing: -0.028em;
 }
-h1 em {
-  font-style: italic;
-  color: var(--accent);
-  font-weight: 500;
-}
+h1 em { font-style: italic; color: var(--accent); }
 .lede {
-  font-size: 19px;
-  line-height: 1.62;
+  font-size: 18.5px;
+  line-height: 1.6;
   color: var(--muted);
-  max-width: 540px;
-  margin: 26px 0 32px;
-}
-.cta { display: flex; gap: 14px; flex-wrap: wrap; }
-.install {
-  margin-top: 32px;
-  border: 1px solid var(--dark-line);
-  border-radius: 12px;
-  background: var(--dark);
-  color: #e3ece8;
-  font-family: var(--mono);
-  font-size: 13px;
-  padding: 13px 16px;
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 12px;
   max-width: 510px;
-  box-shadow: var(--shadow-sm);
+  margin: 22px 0 30px;
+}
+.cta { display: flex; gap: 12px; flex-wrap: wrap; }
+.install {
+  margin-top: 24px;
+  border-radius: 11px;
+  background: var(--dark);
+  color: #e2ebe7;
+  font-family: var(--mono);
+  font-size: 12.8px;
+  padding: 12px 15px;
+  display: inline-flex;
+  align-items: center;
+  gap: 18px;
 }
 .install b { color: var(--accent-bright); margin-right: 6px; }
 .install button {
@@ -241,67 +186,54 @@ h1 em {
   cursor: pointer;
   color: var(--accent-bright);
   font-weight: 600;
-  font-size: 11.5px;
+  font-size: 11px;
   letter-spacing: 0.08em;
-  padding: 4px 10px;
-  border-radius: 6px;
-  background: rgba(92, 224, 184, 0.1);
-  transition: background 0.15s ease;
+  padding: 3px 9px;
+  border-radius: 5px;
+  background: rgba(92, 224, 184, 0.12);
 }
-.install button:hover { background: rgba(92, 224, 184, 0.2); }
+.install button:hover { background: rgba(92, 224, 184, 0.22); }
 
-/* terminal window */
+/* terminal */
 .term {
-  border-radius: var(--radius-lg);
+  border-radius: 18px;
   border: 1px solid var(--dark-line);
   box-shadow: var(--shadow-lg);
   background: linear-gradient(180deg, #151e1b 0%, #0d1311 100%);
   color: #d7e5df;
   font-family: var(--mono);
-  font-size: 12.8px;
+  font-size: 12.5px;
   overflow: hidden;
 }
 .term header {
   background: rgba(255, 255, 255, 0.03);
   color: var(--dark-muted);
   border-bottom: 1px solid var(--dark-line);
-  padding: 12px 16px;
+  padding: 11px 16px;
   display: flex;
   align-items: center;
   justify-content: space-between;
   font-size: 11.5px;
-  letter-spacing: 0.04em;
 }
-.term-dots { display: inline-flex; gap: 6px; margin-right: 10px; vertical-align: middle; }
-.term-dots i { width: 9px; height: 9px; border-radius: 50%; display: inline-block; background: #2c3d37; }
-.term-dots i:first-child { background: #d2635c; }
-.term-dots i:nth-child(2) { background: #dbb053; }
-.term-dots i:nth-child(3) { background: #48b885; }
-.term-live {
-  color: var(--accent-bright);
-  font-size: 10.5px;
-  font-weight: 600;
-  letter-spacing: 0.1em;
-  text-transform: uppercase;
-  background: rgba(92, 224, 184, 0.1);
-  padding: 3px 8px;
-  border-radius: 999px;
-}
+.dots { display: inline-flex; gap: 6px; margin-right: 10px; }
+.dots i { width: 9px; height: 9px; border-radius: 50%; display: inline-block; }
+.dots i:nth-child(1) { background: #d2635c; }
+.dots i:nth-child(2) { background: #dbb053; }
+.dots i:nth-child(3) { background: #48b885; }
 .term pre {
-  padding: 22px 22px 24px;
-  min-height: 410px;
+  padding: 20px 22px;
+  min-height: 350px;
   line-height: 1.62;
   white-space: pre-wrap;
-  word-break: break-word;
 }
-.term .c { color: #6d857d; }
+.term .c { color: #6c847c; }
 .term .r { color: #ff857d; font-weight: 600; }
 .term .g { color: #5ce0b8; font-weight: 600; }
 .term .b { color: #8ec5ff; }
 .cursor {
   display: inline-block;
   width: 7px;
-  height: 14px;
+  height: 13px;
   background: var(--accent-bright);
   vertical-align: -2px;
   margin-left: 3px;
@@ -309,775 +241,446 @@ h1 em {
 }
 @keyframes blink { 50% { opacity: 0; } }
 
-/* architectural stats strip */
-.stats-band {
-  background: var(--surface);
-  border-bottom: 1px solid var(--line);
-}
-.stats {
-  max-width: 1200px;
-  margin: 0 auto;
+/* compact metrics bar */
+.metrics {
+  margin-top: 64px;
   display: grid;
   grid-template-columns: repeat(4, 1fr);
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  box-shadow: var(--shadow-sm);
 }
-.stats div {
-  padding: 34px 28px;
-  border-right: 1px solid var(--line);
-}
-.stats div:last-child { border-right: 0; }
-.stats strong {
+.metrics div { padding: 24px 26px; border-right: 1px solid var(--line); }
+.metrics div:last-child { border-right: 0; }
+.metrics strong {
   display: block;
   font-family: var(--serif);
-  font-size: clamp(34px, 4.2vw, 52px);
+  font-size: 34px;
   font-weight: 500;
-  letter-spacing: -0.03em;
+  letter-spacing: -0.025em;
   line-height: 1.05;
-  color: var(--ink);
-  margin-bottom: 6px;
 }
-.stats strong u { text-decoration: none; color: var(--accent); font-size: 0.72em; margin-left: 2px; }
-.stats span {
-  font-family: var(--sans);
-  font-size: 13.5px;
-  color: var(--muted);
-}
+.metrics strong u { text-decoration: none; color: var(--accent); font-size: 0.68em; margin-left: 2px; }
+.metrics span { font-size: 13.5px; color: var(--muted); }
 
 /* sections */
-section { padding: 96px 0; border-bottom: 1px solid var(--line); }
-.sh {
-  display: flex;
-  gap: 28px;
-  align-items: flex-end;
-  justify-content: space-between;
-  margin-bottom: 52px;
-  flex-wrap: wrap;
+section { padding: 96px 0; border-top: 1px solid var(--line); }
+.sec-head { max-width: 680px; margin-bottom: 48px; }
+.sec-tag {
+  font-family: var(--mono);
+  font-size: 11.5px;
+  font-weight: 600;
+  letter-spacing: 0.09em;
+  text-transform: uppercase;
+  color: var(--accent);
+  display: block;
+  margin-bottom: 12px;
 }
 h2 {
   font-family: var(--serif);
-  font-size: clamp(34px, 4.4vw, 56px);
-  line-height: 1.08;
+  font-size: clamp(32px, 4vw, 48px);
+  line-height: 1.1;
   font-weight: 500;
-  letter-spacing: -0.025em;
-  max-width: 780px;
-  color: var(--ink);
+  letter-spacing: -0.024em;
 }
-h2 mark {
-  background: none;
-  color: var(--accent);
-  font-style: italic;
+h2 em { font-style: italic; color: var(--accent); }
+.sec-head p { margin-top: 14px; color: var(--muted); font-size: 17.5px; }
+
+/* 3-step cards */
+.steps-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 22px; }
+.card {
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  padding: 30px 28px;
+  box-shadow: var(--shadow-sm);
 }
-.flow h2, .final h2 { color: #f4f7f5; }
-.flow h2 mark, .final h2 mark { color: var(--accent-bright); }
-.sh p { max-width: 390px; color: var(--muted); font-size: 16.5px; line-height: 1.58; }
-.idx {
+.card-num {
   font-family: var(--mono);
+  font-size: 12px;
   font-weight: 600;
-  font-size: 11.5px;
-  letter-spacing: 0.1em;
-  text-transform: uppercase;
   color: var(--accent);
-  background: var(--accent-soft);
-  border: 1px solid rgba(14, 91, 74, 0.18);
-  padding: 4px 11px;
+  background: var(--accent-tint);
+  padding: 3px 9px;
   border-radius: 999px;
   display: inline-block;
-  margin-bottom: 16px;
 }
-
-/* 3-column bento grid */
-.grid3 {
-  display: grid;
-  grid-template-columns: repeat(3, 1fr);
-  gap: 22px;
-}
-.cell {
-  padding: 30px 28px;
-  background: var(--surface);
-  border: 1px solid var(--line);
-  border-radius: var(--radius);
-  box-shadow: var(--shadow-sm);
-}
-.cell h3 {
-  font-family: var(--serif);
-  font-size: 23px;
-  font-weight: 600;
-  letter-spacing: -0.015em;
-  margin: 12px 0 10px;
-  color: var(--ink);
-}
-.cell p { font-size: 15.5px; color: var(--muted); line-height: 1.6; }
-.cell .n {
-  font-family: var(--mono);
-  font-weight: 600;
-  color: var(--accent);
-  font-size: 12px;
-  background: var(--surface-tint);
-  padding: 3px 8px;
-  border-radius: 6px;
-}
-
-/* dark protocol flow */
-.flow {
-  background:
-    radial-gradient(800px 400px at 85% 10%, rgba(92, 224, 184, 0.08), transparent 65%),
-    var(--dark);
-  color: #e4ede9;
-  border-bottom-color: var(--dark-line);
-}
-.flow .idx {
-  background: rgba(92, 224, 184, 0.1);
-  color: var(--accent-bright);
-  border-color: rgba(92, 224, 184, 0.24);
-}
-.steps {
-  display: grid;
-  gap: 1px;
-  background: var(--dark-line);
-  border: 1px solid var(--dark-line);
-  border-radius: var(--radius-lg);
-  overflow: hidden;
-  box-shadow: var(--shadow-lg);
-}
-.step {
-  display: grid;
-  grid-template-columns: 76px 210px 1fr;
-  background: var(--dark-elev);
-  align-items: center;
-}
-.step > * { padding: 20px 24px; }
-.step .no {
-  font-family: var(--mono);
-  color: var(--accent-bright);
-  font-weight: 600;
-  font-size: 15px;
-  text-align: center;
-  opacity: 0.9;
-}
-.step h3 {
-  font-family: var(--serif);
-  font-size: 21px;
-  font-weight: 500;
-  color: #fff;
-  border-left: 1px solid var(--dark-line);
-  border-right: 1px solid var(--dark-line);
-}
-.step div:last-child { font-size: 15px; color: var(--dark-muted); }
-.step code {
-  font-family: var(--mono);
-  font-size: 12.5px;
-  color: #b9efe0;
-  background: rgba(92, 224, 184, 0.08);
-  padding: 3px 8px;
-  border-radius: 5px;
-  display: inline-block;
-  margin-bottom: 5px;
-}
-
-/* agents section */
-.agents { background: var(--surface); }
-.two { display: grid; grid-template-columns: 1fr 1fr; gap: 32px; }
-.card {
-  border: 1px solid var(--line);
-  border-radius: var(--radius-lg);
-  box-shadow: var(--shadow-sm);
-  background: var(--bg);
-  padding: 34px 32px;
-}
-.card.blue {
-  background: linear-gradient(180deg, #eef6f3 0%, #e4f0ec 100%);
-  border-color: #c2dcd3;
-}
-.card .tag { color: var(--accent); }
 .card h3 {
   font-family: var(--serif);
-  font-size: 30px;
+  font-size: 23px;
   font-weight: 500;
-  letter-spacing: -0.02em;
-  line-height: 1.15;
-  margin: 10px 0 12px;
-  color: var(--ink);
+  margin: 14px 0 8px;
 }
-.card > p { color: var(--muted); font-size: 15.5px; }
-.card ul { list-style: none; margin-top: 22px; }
-.card li {
-  padding: 11px 0;
-  border-top: 1px solid rgba(22, 24, 22, 0.1);
-  font-size: 15px;
-  color: var(--ink-soft);
-  display: flex;
-  gap: 11px;
-  align-items: baseline;
-}
-.card li::before {
-  content: "✓";
-  font-family: var(--mono);
-  font-weight: 700;
-  color: var(--accent);
-  font-size: 12.5px;
-}
-.subhead {
-  font-family: var(--serif);
-  font-size: 32px;
-  font-weight: 500;
-  letter-spacing: -0.02em;
-  line-height: 1.16;
-  margin-bottom: 12px;
-  color: var(--ink);
-}
-.code {
-  border: 1px solid var(--dark-line);
-  border-radius: var(--radius);
-  background: var(--dark);
-  color: #dce8e3;
-  font-family: var(--mono);
-  font-size: 12.8px;
-  line-height: 1.65;
-  padding: 22px 24px;
-  margin-top: 24px;
-  white-space: pre-wrap;
-  overflow-x: auto;
-  box-shadow: var(--shadow-md);
-}
-.code code { background: none; padding: 0; color: inherit; }
-.code .c { color: #6d857d; }
-.code .b { color: #8ec5ff; }
-.code .g { color: #5ce0b8; }
+.card p { font-size: 15.5px; color: var(--muted); }
 
-/* edge table */
-.edge { background: var(--bg); }
-.edge .two { align-items: start; }
-table {
+/* clean comparison section */
+.wedge { background: var(--surface); }
+.table-wrap {
+  overflow-x: auto;
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  background: var(--bg);
+}
+.cmp {
   width: 100%;
-  border-collapse: separate;
-  border-spacing: 0;
+  border-collapse: collapse;
+  font-size: 14.5px;
+  min-width: 720px;
+}
+.cmp th, .cmp td {
+  padding: 15px 20px;
+  text-align: left;
+  border-bottom: 1px solid var(--line);
+}
+.cmp tr:last-child td { border-bottom: 0; }
+.cmp thead th {
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--muted);
+  background: var(--surface-soft);
+}
+.cmp td:first-child { font-weight: 600; color: var(--ink); width: 25%; }
+.cmp td { color: var(--muted); width: 25%; }
+.cmp thead th.hi {
+  background: var(--dark);
+  color: #fff;
+}
+.cmp td.hi {
+  background: var(--accent-tint);
+  color: var(--ink);
+  font-weight: 600;
+}
+.x { color: #b0463c; font-family: var(--mono); margin-right: 6px; }
+.y { color: var(--accent); font-family: var(--mono); font-weight: 700; margin-right: 6px; }
+
+/* two-sided code integration */
+.dual { display: grid; grid-template-columns: 1fr 1fr; gap: 28px; }
+.panel {
   background: var(--surface);
   border: 1px solid var(--line);
   border-radius: var(--radius);
-  overflow: hidden;
-  font-size: 14.5px;
+  padding: 30px;
   box-shadow: var(--shadow-sm);
-}
-th, td {
-  border-bottom: 1px solid var(--line);
-  padding: 13px 18px;
-  text-align: left;
-  vertical-align: middle;
-}
-tr:last-child td { border-bottom: 0; }
-th {
-  background: var(--bg-alt);
-  color: var(--muted);
-  font-family: var(--mono);
-  text-transform: uppercase;
-  font-size: 11px;
-  font-weight: 600;
-  letter-spacing: 0.08em;
-}
-td:first-child { font-weight: 600; color: var(--ink); white-space: nowrap; }
-td .e {
-  font-family: var(--mono);
-  font-size: 11.5px;
-  color: var(--danger);
-  background: var(--danger-bg);
-  padding: 3px 8px;
-  border-radius: 6px;
-  font-weight: 600;
-}
-td .ok-pill {
-  font-family: var(--mono);
-  font-size: 11.5px;
-  color: var(--ok);
-  background: var(--ok-bg);
-  padding: 3px 8px;
-  border-radius: 6px;
-  font-weight: 600;
-}
-
-/* compliance features */
-.features { background: var(--bg-alt); }
-
-/* pricing */
-.price { display: grid; grid-template-columns: repeat(3, 1fr); gap: 26px; }
-.plan {
-  border: 1px solid var(--line);
-  border-radius: var(--radius-lg);
-  background: var(--bg);
-  box-shadow: var(--shadow-sm);
-  padding: 34px 30px;
   display: flex;
   flex-direction: column;
 }
-.plan.hot {
-  background: linear-gradient(180deg, #15211e 0%, #0e1614 100%);
-  color: #edf4f1;
-  border-color: #29463d;
-  box-shadow: var(--shadow-lg);
-}
-.plan .amt {
+.panel h3 {
   font-family: var(--serif);
-  font-size: 52px;
+  font-size: 25px;
   font-weight: 500;
-  letter-spacing: -0.035em;
-  line-height: 1.05;
-  margin: 16px 0 6px;
+  margin: 8px 0 6px;
 }
-.plan .amt small {
-  font-size: 14px;
-  letter-spacing: 0;
-  font-family: var(--sans);
-  color: var(--muted);
-  font-weight: 400;
+.panel > p { font-size: 15px; color: var(--muted); margin-bottom: 20px; }
+.code {
+  border-radius: 12px;
+  background: var(--dark);
+  color: #dce8e3;
+  font-family: var(--mono);
+  font-size: 12.5px;
+  line-height: 1.65;
+  padding: 18px 20px;
+  white-space: pre-wrap;
+  overflow-x: auto;
+  flex: 1;
 }
-.plan.hot .amt small { color: var(--dark-muted); }
-.plan ul { list-style: none; margin: 22px 0 28px; flex: 1; }
-.plan li {
-  padding: 10px 0;
-  border-top: 1px solid var(--line);
-  font-size: 15px;
-  color: var(--ink-soft);
-}
-.plan.hot li { border-top-color: var(--dark-line); color: #d3e1dc; }
-.plan .btn { width: 100%; }
-.plan.hot .btn.primary {
-  background: var(--accent-bright);
-  border-color: var(--accent-bright);
-  color: var(--dark);
-}
-.plan.hot .btn.primary:hover {
-  background: #77e8c6;
-  border-color: #77e8c6;
+.code .c { color: #6c847c; }
+.code .b { color: #8ec5ff; }
+.code .g { color: #5ce0b8; }
+.pills { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 16px; }
+.pills span {
+  font-family: var(--mono);
+  font-size: 11.5px;
+  color: var(--ink);
+  background: var(--surface-soft);
+  padding: 4px 10px;
+  border-radius: 999px;
 }
 
-/* faq */
+/* compact faq */
+.faq-wrap {
+  display: grid;
+  grid-template-columns: 0.8fr 1.2fr;
+  gap: 48px;
+  align-items: start;
+}
 .faq-list {
-  max-width: 900px;
   border: 1px solid var(--line);
-  border-radius: var(--radius-lg);
+  border-radius: var(--radius);
   background: var(--surface);
   overflow: hidden;
-  box-shadow: var(--shadow-sm);
 }
 details { border-bottom: 1px solid var(--line); }
 details:last-child { border-bottom: 0; }
 summary {
   cursor: pointer;
-  padding: 20px 26px;
-  font-family: var(--serif);
-  font-weight: 500;
-  font-size: 21px;
-  letter-spacing: -0.01em;
+  padding: 18px 22px;
+  font-weight: 600;
+  font-size: 16px;
   list-style: none;
   display: flex;
-  align-items: center;
   justify-content: space-between;
-  color: var(--ink);
-  transition: background 0.15s ease;
+  align-items: center;
+  gap: 12px;
 }
 summary::-webkit-details-marker { display: none; }
-summary:hover { background: rgba(14, 91, 74, 0.035); }
-summary::after {
-  content: "+";
-  font-family: var(--mono);
-  font-size: 20px;
-  color: var(--accent);
-  line-height: 1;
-}
-details[open] summary { background: var(--surface-tint); }
+summary::after { content: "+"; font-family: var(--mono); font-size: 18px; color: var(--accent); }
 details[open] summary::after { content: "−"; }
-details p {
-  padding: 18px 26px 24px;
-  max-width: 780px;
-  color: var(--muted);
-  font-size: 15.5px;
-  line-height: 1.65;
-}
+details p { padding: 0 22px 18px; color: var(--muted); font-size: 15px; }
 
 /* final CTA */
 .final {
-  background:
-    radial-gradient(900px 420px at 20% 100%, rgba(92, 224, 184, 0.11), transparent 65%),
-    var(--dark);
+  background: var(--dark);
   color: #fff;
-  border-bottom: 1px solid var(--dark-line);
+  border-top: 0;
+  text-align: center;
+  padding: 88px 0;
 }
-.final .idx {
-  background: rgba(92, 224, 184, 0.1);
-  color: var(--accent-bright);
-  border-color: rgba(92, 224, 184, 0.24);
-}
-.final h2 {
-  max-width: 920px;
-  font-size: clamp(40px, 6.2vw, 78px);
-  line-height: 1.05;
-}
-.final .cta { margin-top: 36px; }
+.final h2 { color: #fff; max-width: 640px; margin: 0 auto 28px; }
+.final h2 em { color: var(--accent-bright); }
+.final .cta { justify-content: center; }
 .final .btn {
-  background: rgba(255, 255, 255, 0.06);
+  background: rgba(255, 255, 255, 0.07);
   border-color: rgba(255, 255, 255, 0.18);
   color: #fff;
 }
-.final .btn:hover { background: rgba(255, 255, 255, 0.12); border-color: rgba(255, 255, 255, 0.35); }
+.final .btn:hover { background: rgba(255, 255, 255, 0.14); }
 .final .btn.primary {
   background: var(--accent-bright);
   border-color: var(--accent-bright);
   color: var(--dark);
 }
-.final .btn.primary:hover { background: #77e8c6; border-color: #77e8c6; }
 
 footer {
   background: #0b100e;
-  color: #dfe8e4;
-  padding: 56px 0 36px;
-}
-footer .wrap {
-  display: grid;
-  grid-template-columns: 2fr 1fr 1fr 1fr;
-  gap: 36px;
-}
-footer h4 {
-  font-family: var(--mono);
-  font-size: 11px;
-  text-transform: uppercase;
-  color: var(--accent-bright);
-  margin-bottom: 14px;
-  letter-spacing: 0.1em;
-}
-footer a {
-  display: block;
-  text-decoration: none;
-  font-size: 14px;
   color: var(--dark-muted);
-  padding: 4px 0;
-  transition: color 0.15s ease;
-}
-footer a:hover { color: #fff; }
-footer .legal {
-  grid-column: 1 / -1;
   border-top: 1px solid var(--dark-line);
-  margin-top: 12px;
-  padding-top: 22px;
-  font-family: var(--mono);
-  font-size: 11.5px;
-  color: #6c8079;
+  padding: 26px 0;
+  font-size: 13.5px;
 }
+footer .wrap { display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 16px; }
+footer .links { display: flex; gap: 22px; }
+footer a { text-decoration: none; color: var(--dark-muted); }
+footer a:hover { color: #fff; }
 
-/* subtle motion */
-.js .rv {
-  opacity: 0;
-  transform: translateY(14px);
-  transition: opacity 0.55s ease, transform 0.55s ease;
-  transition-delay: var(--d, 0s);
-}
-.js .rv.in { opacity: 1; transform: none; }
-.cell, .card, .plan, .step {
-  transition: background 0.2s ease, transform 0.2s ease, box-shadow 0.2s ease, border-color 0.2s ease;
-}
-.cell:hover, .card:hover, .plan:hover {
-  transform: translateY(-3px);
-  box-shadow: var(--shadow-md);
-  border-color: var(--line-strong);
-}
-.plan.hot:hover { border-color: #3d6b5d; box-shadow: var(--shadow-lg); }
-.step:hover { background: #1b2824; }
-.hero h1, .hero .lede, .hero .cta, .hero .install, .hero .badge { animation: up 0.65s ease both; }
-.hero .badge { animation-delay: 0.04s; }
-.hero h1 { animation-delay: 0.12s; }
-.hero .lede { animation-delay: 0.22s; }
-.hero .cta { animation-delay: 0.3s; }
-.hero .install { animation-delay: 0.38s; }
-@keyframes up { from { opacity: 0; transform: translateY(14px); } }
-@media (prefers-reduced-motion: reduce) {
-  *, *::before, *::after { animation: none !important; transition: none !important; }
-  .js .rv { opacity: 1; transform: none; }
-}
-
-@media (max-width: 960px) {
-  .hero .wrap, .two, .price, .grid3 { grid-template-columns: 1fr; }
-  .stats { grid-template-columns: 1fr 1fr; }
-  .stats div:nth-child(2) { border-right: 0; }
-  .stats div:nth-child(-n+2) { border-bottom: 1px solid var(--line); }
-  .step { grid-template-columns: 56px 1fr; }
-  .step h3 { border-right: 0; }
-  .step > *:nth-child(3) { grid-column: 1 / -1; border-top: 1px solid var(--dark-line); padding-top: 14px; }
+@media (max-width: 920px) {
+  .hero-grid, .steps-grid, .dual, .faq-wrap { grid-template-columns: 1fr; }
+  .metrics { grid-template-columns: 1fr 1fr; }
+  .metrics div:nth-child(2) { border-right: 0; }
+  .metrics div:nth-child(-n+2) { border-bottom: 1px solid var(--line); }
   nav ul { display: none; }
-  footer .wrap { grid-template-columns: 1fr 1fr; }
 }
 </style>
 </head>
 <body>
-
-<div class="ticker tag"><div>
-  <span>HTTP 402 PAYMENT REQUIRED</span><span class="dot">●</span><span>EURQ SETTLEMENT ON CONCORDIUM</span><span class="dot">●</span><span>ZERO-GAS FOR AGENTS</span><span class="dot">●</span><span>EU AI ACT ART. 53 READY</span><span class="dot">●</span><span>CLOUDFLARE WORKERS</span><span class="dot">●</span><span>MCP NATIVE</span><span class="dot">●</span>
-  <span>HTTP 402 PAYMENT REQUIRED</span><span class="dot">●</span><span>EURQ SETTLEMENT ON CONCORDIUM</span><span class="dot">●</span><span>ZERO-GAS FOR AGENTS</span><span class="dot">●</span><span>EU AI ACT ART. 53 READY</span><span class="dot">●</span><span>CLOUDFLARE WORKERS</span><span class="dot">●</span><span>MCP NATIVE</span><span class="dot">●</span>
-</div></div>
 
 <nav>
   <div class="wrap">
     <a class="logo" href="#"><i></i>VeraCrawl</a>
     <ul>
       <li><a href="#how">How it works</a></li>
-      <li><a href="#agents">Agents</a></li>
-      <li><a href="#edge">Edge</a></li>
-      <li><a href="#compliance">Compliance</a></li>
-      <li><a href="#pricing">Pricing</a></li>
+      <li><a href="#wedge">Why VeraCrawl</a></li>
+      <li><a href="#integrate">Developers</a></li>
       <li><a href="#faq">FAQ</a></li>
     </ul>
-    <a class="btn primary nav-cta" href="#start">Deploy Gate</a>
+    <a class="btn primary sm" href="#start">Deploy Gate</a>
   </div>
 </nav>
 
 <header class="hero">
   <div class="wrap">
-    <div>
-      <span class="badge tag">v1.0-testnet · Built on Concordium</span>
-      <h1>Crawling, <em>verified.</em><br>Paid at the edge.</h1>
-      <p class="lede"><code>robots.txt</code> is a suggestion. VeraCrawl makes it an enforceable contract. Every AI agent proves who answers for it, settles in EURQ with zero gas, and leaves a signed receipt — checked locally at the edge in under 2&nbsp;ms.</p>
-      <div class="cta">
-        <a class="btn primary" href="#start">Protect your publication</a>
-        <a class="btn" href="#agents">Crawl as an agent</a>
+    <div class="hero-grid">
+      <div>
+        <span class="eyebrow">Open HTTP 402 Gate · Built on Concordium</span>
+        <h1>Turn AI scraping into <em>licensed, paid</em> retrieval.</h1>
+        <p class="lede">Drop one stateless Worker in front of your site. Commercial AI agents pay <code>0.02 EURQ</code> per pass with zero gas, university researchers clear free via zero-knowledge proof, and every fetch leaves a signed EU AI Act receipt.</p>
+        <div class="cta">
+          <a class="btn primary" href="#integrate">Protect your site</a>
+          <a class="btn" href="#wedge">Why not Cloudflare?</a>
+        </div>
+        <div>
+          <div class="install"><span><b>$</b> npx veracrawl init --edge cloudflare</span><button data-copy="npx veracrawl init --edge cloudflare">COPY</button></div>
+        </div>
       </div>
-      <div class="install"><span><b>$</b> npx veracrawl init --edge cloudflare</span><button data-copy="npx veracrawl init --edge cloudflare">COPY</button></div>
+
+      <div class="term">
+        <header>
+          <span><span class="dots"><i></i><i></i><i></i></span>worker-alpha → meridian.northline.eu</span>
+          <span style="color:var(--accent-bright)">LIVE</span>
+        </header>
+        <pre id="trace" aria-label="Animated request trace"></pre>
+      </div>
     </div>
-    <div class="term">
-      <header>
-        <span><span class="term-dots"><i></i><i></i><i></i></span>worker-alpha → meridian.northline.eu</span>
-        <span class="term-live">Live Trace</span>
-      </header>
-      <pre id="trace" aria-label="Animated request trace"></pre>
+
+    <div class="metrics">
+      <div><strong>&lt;2<u>ms</u></strong><span>Local edge check per cached fetch</span></div>
+      <div><strong>0.02<u> EURQ</u></strong><span>Per 100-fetch pass · 0% platform cut</span></div>
+      <div><strong>0.00<u> CCD</u></strong><span>Gas balance needed by AI crawlers</span></div>
+      <div><strong>0<u> PII</u></strong><span>Academic ZKP research exemption</span></div>
     </div>
   </div>
 </header>
 
-<div class="stats-band">
-  <div class="stats">
-    <div><strong>&lt;2<u>ms</u></strong><span>Local edge check per cached fetch</span></div>
-    <div><strong>0.02<u> EURQ</u></strong><span>Per 100-request CrawlPass</span></div>
-    <div><strong>0.00<u> CCD</u></strong><span>Gas balance required on crawlers</span></div>
-    <div><strong>7<u>/7</u></strong><span>On-chain trustless checks on clear</span></div>
-  </div>
-</div>
-
-<section id="problem">
+<section id="how">
   <div class="wrap">
-    <div class="sh">
-      <div><span class="idx">01 · Problem</span><h2>The open web is being <mark>strip-mined.</mark></h2></div>
-      <p>Opt-outs are voluntary. Card rails cost more than a page is worth. Neither side can prove who fetched what, or under which license.</p>
+    <div class="sec-head">
+      <span class="sec-tag">How it works</span>
+      <h2><code>robots.txt</code> is a wish. Make it <em>enforceable.</em></h2>
+      <p>Human readers browse normally. Automated crawlers clear cryptographic identity once per session, then stream pages at memory speed.</p>
     </div>
-    <div class="grid3">
-      <div class="cell"><span class="n">01 / Enforcement</span><h3>Opt-outs don't bind</h3><p>User agents get spoofed and residential proxies rotate. <code>robots.txt</code> and <code>llms.txt</code> only govern bots that volunteer to behave.</p></div>
-      <div class="cell"><span class="n">02 / Economics</span><h3>Micro-licensing fails on cards</h3><p>€0.85–€1.51 in fixed acquiring overhead makes per-crawl pricing impossible, forcing publishers into blanket blocks or €45k bilateral minimums.</p></div>
-      <div class="cell"><span class="n">03 / Liability</span><h3>AI builders carry statutory risk</h3><p>EU AI Act Art. 53 requires machine-readable TDM compliance and auditable data summaries, while unauthorized agents face direct CFAA exposure.</p></div>
-    </div>
-  </div>
-</section>
-
-<section id="how" class="flow">
-  <div class="wrap">
-    <div class="sh">
-      <div><span class="idx">02 · Protocol</span><h2>Seven checks. <mark>Zero trust.</mark></h2></div>
-      <p style="color:var(--dark-muted)">Heavy on-chain cryptography runs once per pass. Your edge only runs sub-2&nbsp;ms local verification on every page.</p>
-    </div>
-    <div class="steps">
-      <div class="step"><div class="no">01</div><h3>Discover</h3><div><code>GET /.well-known/tdmrep.json</code><br>Crawler reads the W3C TDM reservation and SHA-256 machine-readable license policy.</div></div>
-      <div class="step"><div class="no">02</div><h3>Challenge</h3><div><code>HTTP/1.1 402 Payment Required</code><br>Edge returns EURQ price, publisher <code>did:ccd</code>, decoupled royalty wallet, and facilitator fee sponsor.</div></div>
-      <div class="step"><div class="no">03</div><h3>Clear</h3><div><code>PAYMENT-SIGNATURE · X-ZKP-PROOF</code><br>Commercial agents sign a sponsored EURQ transfer. Academic researchers present a Web3 ID zero-knowledge proof.</div></div>
-      <div class="step"><div class="no">04</div><h3>Verify</h3><div><code>POST /internal/clear</code><br>Verifier executes seven live Concordium checks: contract module, active status, NFT balance, card hash, CIS-8 worker key, royalty wallet, and finality.</div></div>
-      <div class="step"><div class="no">05</div><h3>Issue Pass</h3><div><code>X-VERACRAWL-PASS (Ed25519 JWT)</code><br>A 100-request, 15-minute CrawlPass is minted and cryptographically bound to the specific worker key.</div></div>
-      <div class="step"><div class="no">06</div><h3>Serve Fast</h3><div><code>200 OK + X-Concordium-TDM-Receipt</code><br>Subsequent fetches clear locally at the edge in &lt;2&nbsp;ms and attach a publisher-signed content digest receipt.</div></div>
-      <div class="step"><div class="no">07</div><h3>Revoke</h3><div><code>CIS-8 revoke → 403 Forbidden</code><br> Surgically burn one compromised worker key mid-session while healthy fleet workers continue uninterrupted.</div></div>
-    </div>
-  </div>
-</section>
-
-<section id="agents" class="agents">
-  <div class="wrap">
-    <div class="sh">
-      <div><span class="idx">03 · Identity &amp; Agents</span><h2>Every agent has <mark>someone</mark> who answers for it.</h2></div>
-      <p>Corporations remain legally accountable. University researchers remain private. Neither hits a human CAPTCHA.</p>
-    </div>
-    <div class="two" style="margin-bottom:44px;align-items:center">
-      <div class="code" style="margin-top:0"><span class="c">// verified agent session · single fetch</span>
-<span class="b">owner</span>      <span class="g">did:ccd:testnet:company-2024</span>  <span class="c">(accountable entity)</span>
-<span class="b">worker</span>     <span class="g">worker-alpha</span>                  <span class="c">(revocable CIS-8 key)</span>
-<span class="b">status</span>     <span class="g">Active</span>
-<span class="b">license</span>    <span class="g">sha256:9f86…0a08</span>
-<span class="b">receipt</span>    <span class="g">ed25519 publisher signature ✓</span></div>
-      <div>
-        <h3 class="subhead">Identity unlocks the gate.</h3>
-        <p style="color:var(--muted)">Verified agents receive predictable metered access, sub-2&nbsp;ms edge latency, and a regulator-ready audit dossier tying every ingested document hash to on-chain authorization.</p>
-      </div>
-    </div>
-    <div class="two">
-      <div class="card blue">
-        <span class="tag">Track A · Commercial Fleet</span>
-        <h3>Corporate identity, per-worker isolation</h3>
-        <p>One corporate <code>CIS-8004</code> agent governs distributed cloud scraper nodes registered individually in <code>CIS-8</code>.</p>
-        <ul>
-          <li>Settle in EURQ via <code>@x402/concordium</code> exact scheme</li>
-          <li>Protocol 10 sponsored fees: crawler wallets hold 0.00 CCD</li>
-          <li>Revoke a single rogue node without rotating corporate keys</li>
-          <li>Per-request worker signatures with 60-second replay protection</li>
-        </ul>
+    <div class="steps-grid">
+      <div class="card">
+        <span class="card-num">01 · Challenge</span>
+        <h3>Gate unpaid bots with <code>402</code></h3>
+        <p>Unverified scrapers hit <code>HTTP 402</code> carrying your W3C TDM policy hash, <code>EURQ</code> price, decoupled royalty wallet, and academic ZKP option.</p>
       </div>
       <div class="card">
-        <span class="tag">Track B · Academic Research</span>
-        <h3>Zero-PII statutory TDM access</h3>
-        <p>EU DSM Directive Article 3 research exemptions enforced cryptographically via Concordium Web3 ID.</p>
-        <ul>
-          <li>Zero-knowledge presentation submitted in <code>X-ZKP-PROOF</code></li>
-          <li>0.00 EURQ charged, no facilitator call, zero PII logged</li>
-          <li>Publishers never become researcher identity honeypots</li>
-          <li>Identical signed TDM receipt and content-hash provenance</li>
-        </ul>
+        <span class="card-num">02 · Clear Once</span>
+        <h3>Verify corporate or academic ID</h3>
+        <p>AI companies prove <code>CIS-8004</code> identity and settle <code>0.02 EURQ</code> (gas sponsored). University researchers clear at <code>0 EURQ</code> via Web3 ID ZKP.</p>
       </div>
-    </div>
-    <div class="two" style="margin-top:44px;align-items:center">
-      <div>
-        <span class="tag" style="color:var(--accent)">MCP Native</span>
-        <h3 class="subhead" style="margin-top:10px">Drop straight into Claude, Cursor, or LangChain.</h3>
-        <p style="color:var(--muted)">Expose <code>verified_crawl_fetch</code> in five lines. It handles the <code>402</code> handshake, settles EURQ, caches the <code>CrawlPass</code>, records the receipt, and returns grounded primary text with a CCDExplorer proof link.</p>
+      <div class="card">
+        <span class="card-num">03 · Serve &amp; Prove</span>
+        <h3>Validate in &lt;2 ms with a receipt</h3>
+        <p>The edge checks the 100-request <code>CrawlPass</code> locally and stamps every <code>200 OK</code> with a signed <code>X-Concordium-TDM-Receipt</code> over the exact bytes.</p>
       </div>
-      <div class="code" style="margin-top:0"><span class="c">// mcp.json</span>
-{
-  <span class="b">"mcpServers"</span>: {
-    <span class="b">"veracrawl"</span>: {
-      <span class="b">"command"</span>: <span class="g">"npx"</span>,
-      <span class="b">"args"</span>: [<span class="g">"veracrawl"</span>, <span class="g">"mcp"</span>]
-    }
-  }
-}
-
-<span class="c">// autonomous agent call</span>
-verified_crawl_fetch({
-  url: <span class="g">"https://meridian.northline.eu/articles/2026-ai-report"</span>,
-  workerAlias: <span class="g">"worker-alpha"</span>,
-  mode: <span class="g">"commercial_x402"</span>
-})</div>
     </div>
   </div>
 </section>
 
-<section id="edge" class="edge">
+<section id="wedge" class="wedge">
   <div class="wrap">
-    <div class="sh">
-      <div><span class="idx">04 · Stateless Edge</span><h2>One Worker in front of your origin. <mark>That's it.</mark></h2></div>
-      <p>No CMS rewrite and zero wallet private keys on your web server. Deploy on Cloudflare Workers, Express, or Nginx <code>auth_request</code>.</p>
+    <div class="sec-head">
+      <span class="sec-tag">Our Wedge</span>
+      <h2>Cloudflare Pay Per Crawl proved demand. <em>Closed silos</em> aren't enough.</h2>
+      <p>CDN tollbooths trap publishers and agents in custodial billing walls and block university research. Anonymous EVM <code>x402</code> moves tokens without legal accountability.</p>
     </div>
-    <div class="two">
-      <div class="code" style="margin-top:0"><span class="c"># wrangler.toml</span>
-name = <span class="g">"veracrawl-edge"</span>
-main = <span class="g">"edge/worker.ts"</span>
 
-[[routes]]
-pattern = <span class="g">"meridian.northline.eu/*"</span>
-
-[vars]
-PROTECTED = <span class="g">"/articles/*,/docs/*,/datasets/*"</span>
-PRICE_EURQ = <span class="g">"0.02"</span>
-PASS_QUOTA = <span class="g">"100"</span>
-PASS_TTL_S = <span class="g">"900"</span>
-
-<span class="c"># published automatically at the edge</span>
-<span class="b">/robots.txt</span>  ·  <span class="b">/llms.txt</span>
-<span class="b">/.well-known/tdmrep.json</span>
-<span class="b">/.well-known/tdm-policy.json</span>
-<span class="b">/.well-known/agent-card.json</span></div>
-      <table>
-        <tr><th>Request State</th><th>Edge Gate Action</th></tr>
-        <tr><td>Unpaid / missing pass</td><td><code>402</code> + x402 &amp; ZKP challenge JSON</td></tr>
-        <tr><td>Valid pass &amp; signature</td><td><span class="ok-pill">200 OK</span> + signed TDM receipt (&lt;2&nbsp;ms)</td></tr>
-        <tr><td>Pass quota spent / expired</td><td><code>402</code> fresh clearance challenge</td></tr>
-        <tr><td>Revoked CIS-8 worker key</td><td><span class="e">403 WORKER_KEY_REVOKED_OR_UNBOUND</span></td></tr>
-        <tr><td>Tampered off-chain card</td><td><span class="e">403 METADATA_HASH_MISMATCH</span></td></tr>
-        <tr><td>Misrouted royalty recipient</td><td><span class="e">400 ROYALTY_WALLET_MISMATCH</span></td></tr>
-        <tr><td>Rejected x402 settlement</td><td><span class="e">402 PAYMENT_SETTLEMENT_FAILED</span></td></tr>
+    <div class="table-wrap">
+      <table class="cmp">
+        <thead>
+          <tr>
+            <th>Capability</th>
+            <th>Cloudflare Pay Per Crawl / TollBit</th>
+            <th>Standard EVM / Solana x402</th>
+            <th class="hi">VeraCrawl on Concordium</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td>Where it runs</td>
+            <td><span class="x">✕</span>Locked to one vendor silo</td>
+            <td><span class="y">✓</span>Any HTTP origin</td>
+            <td class="hi"><span class="y">✓</span>Cloudflare Worker, Express, Nginx</td>
+          </tr>
+          <tr>
+            <td>Custody &amp; take-rate</td>
+            <td><span class="x">✕</span>Custodial rail · platform cut</td>
+            <td><span class="y">✓</span>Direct wallet · 0% cut</td>
+            <td class="hi"><span class="y">✓</span>Direct decoupled <code>agentWallet</code> · 0% cut</td>
+          </tr>
+          <tr>
+            <td>Counterparty identity</td>
+            <td><span class="x">✕</span>Private vendor account</td>
+            <td><span class="x">✕</span>Anonymous <code>0x</code> burner wallet</td>
+            <td class="hi"><span class="y">✓</span>IdP-backed corporate <code>CIS-8004</code></td>
+          </tr>
+          <tr>
+            <td>Academic lane (EU DSM Art. 3)</td>
+            <td><span class="x">✕</span>Blocked or KYC ID upload</td>
+            <td><span class="x">✕</span>No native ZKP exemption</td>
+            <td class="hi"><span class="y">✓</span>Free via Web3 ID ZKP (zero PII)</td>
+          </tr>
+          <tr>
+            <td>Agent onboarding &amp; gas</td>
+            <td><span class="x">✕</span>Waitlists &amp; bilateral API keys</td>
+            <td><span class="x">✕</span>Must manage ETH/SOL gas</td>
+            <td class="hi"><span class="y">✓</span>Instant MCP · 0.00 CCD (sponsored)</td>
+          </tr>
+          <tr>
+            <td>Rogue node &amp; EU AI Act proof</td>
+            <td><span class="x">✕</span>Org key rotation · vendor CSVs</td>
+            <td><span class="x">✕</span>Payment tx hash only</td>
+            <td class="hi"><span class="y">✓</span>Per-worker <code>CIS-8</code> revoke + Art. 53 receipt</td>
+          </tr>
+        </tbody>
       </table>
     </div>
   </div>
 </section>
 
-<section id="compliance" class="features">
+<section id="integrate">
   <div class="wrap">
-    <div class="sh">
-      <div><span class="idx">05 · Compliance &amp; Custody</span><h2>Cryptographic evidence, <mark>not promises.</mark></h2></div>
-      <p>Every licensed response carries a detached Ed25519 receipt that compiles directly into an EU AI Act Article 53 dossier.</p>
+    <div class="sec-head">
+      <span class="sec-tag">Integration</span>
+      <h2>One Worker on the edge. <em>One tool</em> in Claude.</h2>
+      <p>Works on Cloudflare without needing Cloudflare's billing, and drops straight into any MCP-compatible AI agent.</p>
     </div>
-    <div class="grid3">
-      <div class="cell"><span class="n">01</span><h3>Signed byte receipts</h3><p><code>X-Concordium-TDM-Receipt</code> binds the exact URL, response <code>contentSha256</code>, policy hash, worker key, and settlement tx hash.</p></div>
-      <div class="cell"><span class="n">02</span><h3>Article 53(1)(d) exporter</h3><p>Verifies publisher signatures and content digests across <code>audit-receipts.jsonl</code> to generate regulator-ready Markdown and JSON summaries.</p></div>
-      <div class="cell"><span class="n">03</span><h3>CFAA safe-harbor proof</h3><p>Per-fetch, publisher-signed authorization proving explicit consent from the site operator — not just a downstream user prompt.</p></div>
-      <div class="cell"><span class="n">04</span><h3>Verified domain binding</h3><p>Ties domain discovery manifests directly to the publisher's on-chain <code>CIS-8004</code> identity, with a clean adapter swap onto Concordium VCDC.</p></div>
-      <div class="cell"><span class="n">05</span><h3>Decoupled royalty custody</h3><p>Governance keys never hold revenue, and edge servers hold no Concordium keys. All EURQ royalties settle directly to <code>agentWallet</code>.</p></div>
-      <div class="cell"><span class="n">06</span><h3>Protocol-Level Lock path</h3><p><code>CrawlEscrowAdapter</code> upgrades cleanly onto Q1 2027 Concordium Protocol-Level Locks for non-custodial prepaid crawl budgets.</p></div>
-    </div>
-  </div>
-</section>
 
-<section id="pricing" style="background:var(--surface)">
-  <div class="wrap">
-    <div class="sh">
-      <div><span class="idx">06 · Economics</span><h2>Publishers set the rate. <mark>We take zero cut.</mark></h2></div>
-      <p>Royalties settle peer-to-peer into your designated treasury wallet on Concordium. VeraCrawl is infrastructure, not a toll broker.</p>
-    </div>
-    <div class="price">
-      <div class="plan">
-        <span class="tag" style="color:var(--accent)">Testnet MVP</span>
-        <div class="amt">€0<small> / open source</small></div>
-        <ul>
-          <li>Express &amp; Cloudflare Worker edge gate</li>
-          <li>Live Concordium Testnet CIS-8004 / CIS-8</li>
-          <li>Zero-gas EURQ settlement via hosted sponsor</li>
-          <li>MCP server, CLI crawler &amp; Art. 53 exporter</li>
-        </ul>
-        <a class="btn" href="#start">Run on Testnet</a>
+    <div class="dual">
+      <div class="panel">
+        <span class="sec-tag" style="margin-bottom:0">For Publishers</span>
+        <h3>Stateless Edge Gate</h3>
+        <p>No CMS rewrite and zero wallet private keys on your server. Royalties settle straight to your on-chain treasury.</p>
+        <div class="code"><span class="c"># wrangler.toml (or Express / Nginx mirror)</span>
+name = <span class="g">"veracrawl-edge"</span>
+main = <span class="g">"edge/worker.ts"</span>
+routes = [<span class="g">"meridian.northline.eu/*"</span>]
+
+[vars]
+PROTECTED = <span class="g">"/articles/*,/datasets/*"</span>
+PRICE_EURQ = <span class="g">"0.02"</span>
+PASS_QUOTA = <span class="g">"100"</span></div>
+        <div class="pills">
+          <span>Auto-serves tdmrep.json</span>
+          <span>&lt;2 ms Ed25519 check</span>
+          <span>Zero keys on edge</span>
+        </div>
       </div>
-      <div class="plan hot">
-        <span class="tag" style="color:var(--accent-bright)">Mainnet · Q1–Q3 2027</span>
-        <div class="amt">0%<small> / protocol fee</small></div>
-        <ul>
-          <li>Mainnet CIS-8004 &amp; CIS-8 + regulated Euro PLTs</li>
-          <li>One-click Cloudflare &amp; WordPress integrations</li>
-          <li>Native VCDC domain control attestations</li>
-          <li>Multi-issuer academic ZKP credential registry</li>
-        </ul>
-        <a class="btn primary" href="#start">Request pilot access</a>
-      </div>
-      <div class="plan">
-        <span class="tag" style="color:var(--accent)">Enterprise Fleets</span>
-        <div class="amt">Custom<small> / annual SLA</small></div>
-        <ul>
-          <li>Hosted EU AI Act Art. 53 compliance console</li>
-          <li>Automated Mainnet Merkle batch anchoring</li>
-          <li>Protocol-Level Lock (PLL) budget guardrails</li>
-          <li>Dedicated fleet key governance &amp; SIEM feeds</li>
-        </ul>
-        <a class="btn" href="mailto:hello@veracrawl.dev">Talk to engineering</a>
+
+      <div class="panel">
+        <span class="sec-tag" style="margin-bottom:0">For AI Builders</span>
+        <h3>MCP Tool &amp; Art. 53 Export</h3>
+        <p>Claude, Cursor, and LangChain clear <code>402</code> challenges autonomously and compile regulator-ready EU AI Act reports.</p>
+        <div class="code"><span class="c">// mcp.json</span>
+{ <span class="b">"mcpServers"</span>: { <span class="b">"veracrawl"</span>: {
+  <span class="b">"command"</span>: <span class="g">"npx"</span>, <span class="b">"args"</span>: [<span class="g">"veracrawl"</span>, <span class="g">"mcp"</span>]
+}}}
+
+<span class="c">// export EU AI Act Art. 53(1)(d) dossier</span>
+$ npx veracrawl export-art53 audit-receipts.jsonl</div>
+        <div class="pills">
+          <span>0.00 CCD gas needed</span>
+          <span>CFAA consent proof</span>
+          <span>CIS-8 key isolation</span>
+        </div>
       </div>
     </div>
   </div>
 </section>
 
-<section id="faq">
-  <div class="wrap">
-    <div class="sh"><div><span class="idx">07 · FAQ</span><h2>Common questions, <mark>answered.</mark></h2></div></div>
+<section id="faq" style="background:var(--surface)">
+  <div class="wrap faq-wrap">
+    <div class="sec-head" style="margin-bottom:0">
+      <span class="sec-tag">FAQ</span>
+      <h2>Short answers to <em>hard questions.</em></h2>
+      <p>Built on Concordium Testnet today, with adapter interfaces ready for Q1 2027 Mainnet Protocol-Level Locks and VCDC.</p>
+    </div>
+
     <div class="faq-list">
-      <details open><summary>Why does VeraCrawl require Concordium?</summary><p>Concordium combines base-layer identity with zero-knowledge selective disclosure and Protocol 10 gas sponsorship. Academic researchers prove eligibility with zero PII leakage, commercial AI fleets anchor to accountable corporate entities, and crawlers pay in EURQ without holding gas tokens.</p></details>
-      <details><summary>Does an AI crawler need to hold CCD for gas?</summary><p>No. Concordium's hosted x402 facilitator sponsors the network fee via Protocol 10. Crawler payment accounts operate with a verified balance of 0.00 CCD and settle strictly in EURQ.</p></details>
-      <details><summary>Will cryptographic verification slow down our site?</summary><p>On-chain verification and settlement run only once per 100-request pass. Every subsequent fetch on that pass is verified locally in memory at the edge in ~1.3 ms — zero blockchain RPC calls on the hot path.</p></details>
-      <details><summary>What happens if one scraper node in our fleet is compromised?</summary><p>Revoke that worker's key in CIS-8. Edge revocation sync invalidates that specific worker immediately — returning HTTP 403 even on an unexpired CrawlPass — while your healthy production workers keep running with zero downtime.</p></details>
-      <details><summary>Do we have to store wallet private keys on our web server?</summary><p>Never. Your edge gate holds only a rotatable operational receipt-signing key. Publisher governance keys stay offline, and all crawl royalties settle straight on-chain to your separate royalty wallet.</p></details>
-      <details><summary>Can we deploy without Cloudflare Workers?</summary><p>Yes. VeraCrawl ships with a standard Node/Express edge proxy and Nginx <code>auth_request</code> support using the exact same sub-2 ms verification engine.</p></details>
+      <details open><summary>Why Concordium instead of Base or Solana?</summary><p>Only Concordium pairs base-layer corporate accountability and zero-knowledge academic proofs with Protocol 10 gas sponsorship — letting AI startups pay in EURQ with 0.00 CCD while keeping researchers private.</p></details>
+      <details><summary>What happens if one cloud scraper worker is compromised?</summary><p>Revoke that single worker key in <code>CIS-8</code>. Edge sync blocks it with <code>HTTP 403</code> mid-session even on an unexpired pass, while the rest of your production fleet keeps running.</p></details>
+      <details><summary>Do publishers hold wallet keys on their web server?</summary><p>Never. The edge holds only a rotatable receipt-signing key. Governance stays offline and all EURQ royalties settle directly to a separate <code>agentWallet</code>.</p></details>
+      <details><summary>How does this help with EU AI Act Article 53 &amp; CFAA?</summary><p>Every <code>200 OK</code> carries a publisher-signed receipt over the exact <code>contentSha256</code> digest and TDM policy hash — giving legal teams verifiable proof of site-operator authorization.</p></details>
     </div>
   </div>
 </section>
 
 <section id="start" class="final">
   <div class="wrap">
-    <span class="idx">08 · Get Started</span>
-    <h2>Make "no" <mark>enforceable.</mark><br>Make "yes" <mark>billable.</mark></h2>
+    <h2>Make "no" <em>enforceable.</em><br>Make "yes" <em>billable.</em></h2>
     <div class="cta">
       <a class="btn primary" href="#">Deploy Edge Gate</a>
-      <a class="btn" href="#">Read the Specification</a>
       <a class="btn" href="#">View on GitHub</a>
     </div>
   </div>
@@ -1085,56 +688,39 @@ PASS_TTL_S = <span class="g">"900"</span>
 
 <footer>
   <div class="wrap">
-    <div>
-      <a class="logo" href="#" style="color:#fff"><i></i>VeraCrawl</a>
-      <p style="margin-top:14px;font-size:14px;color:var(--dark-muted);max-width:320px;line-height:1.6">Cryptographic licensing, fleet governance, and EU AI Act provenance for the agentic web. Built on Concordium.</p>
+    <span>© 2026 VeraCrawl · Built on Concordium</span>
+    <div class="links">
+      <a href="#how">How it works</a>
+      <a href="#wedge">Wedge</a>
+      <a href="#integrate">MCP &amp; Edge</a>
+      <a href="#faq">FAQ</a>
     </div>
-    <div><h4>Architecture</h4><a href="#how">7-Step Protocol</a><a href="#agents">Agent Identity</a><a href="#edge">Edge Worker</a><a href="#pricing">Economics</a></div>
-    <div><h4>Developers</h4><a href="#">Documentation</a><a href="#">GitHub Repository</a><a href="#">MCP Server</a><a href="#">Article 53 Exporter</a></div>
-    <div><h4>Standards</h4><a href="#">Concordium CIS-8004</a><a href="#">x402 Settlement</a><a href="#">W3C TDMRep</a><a href="#">EU AI Act Art. 53</a></div>
-    <div class="legal">© 2026 VeraCrawl · Concordium Testnet MVP · Software provided as-is, not legal advice.</div>
   </div>
 </footer>
 
 <script>
-// copy button
 document.querySelectorAll('[data-copy]').forEach(b => b.addEventListener('click', () => {
   navigator.clipboard && navigator.clipboard.writeText(b.dataset.copy);
   b.textContent = 'COPIED';
   setTimeout(() => b.textContent = 'COPY', 1400);
 }));
 
-// scroll reveal
-document.documentElement.classList.add('js');
-const targets = document.querySelectorAll('.sh,.cell,.step,.card,.plan,.stats div,details,.two>.code,table');
-targets.forEach((t, k) => { t.classList.add('rv'); t.style.setProperty('--d', ((k % 3) * 0.07) + 's'); });
-const io = new IntersectionObserver(es => es.forEach(e => {
-  if (e.isIntersecting) {
-    e.target.classList.add('in');
-    io.unobserve(e.target);
-  }
-}), { threshold: 0.12 });
-targets.forEach(t => io.observe(t));
-
-// animated trace
 const el = document.getElementById('trace');
 const lines = [
-  '<span class="c"># 1. discover W3C TDM reservation</span>',
-  '<span class="b">GET</span> /.well-known/tdmrep.json\n<span class="c">← 200 OK · tdm-reservation: 1</span>\n',
-  '<span class="c"># 2. unpaid fetch hits edge gate</span>',
-  '<span class="b">GET</span> /articles/2026-ai-report\n<span class="r">← 402 Payment Required</span>\n   price:   0.02 EURQ / 100 requests\n   sponsor: Concordium hosted feePayer\n',
-  '<span class="c"># 3. clear once (crawler holds 0.00 CCD)</span>',
-  '<span class="b">GET</span> /articles/2026-ai-report\n   PAYMENT-SIGNATURE: <span class="c">x402 exact EURQ…</span>\n   X-VERACRAWL-SIG:   <span class="c">secp256k1 worker-alpha…</span>\n<span class="c">   verifier: 7/7 on-chain checks passed</span>\n<span class="g">← 200 OK</span>  CrawlPass issued · TDM receipt signed\n',
-  '<span class="c"># 4. next 99 fetches stay local at the edge</span>',
+  '<span class="c"># 1. unpaid AI agent hits protected article</span>',
+  '<span class="b">GET</span> /articles/2026-ai-report\n<span class="r">← 402 Payment Required</span>  (0.02 EURQ or Web3 ID ZKP)\n',
+  '<span class="c"># 2. clear once · 0.00 CCD gas (sponsored)</span>',
+  '<span class="b">GET</span> /articles/2026-ai-report + PAYMENT-SIGNATURE\n<span class="g">← 200 OK</span>  7/7 checks · CrawlPass + Art. 53 receipt\n',
+  '<span class="c"># 3. next 99 fetches stay local at the edge</span>',
   '<span class="g">← 200 OK</span>  <span class="c">X-Veracrawl-Check-Ms: 1.31 ms</span>\n',
-  '<span class="c"># 5. compromised worker-rogue revoked in CIS-8</span>',
-  '<span class="b">GET</span> /datasets/concordance\n<span class="r">← 403 WORKER_KEY_REVOKED_OR_UNBOUND</span><span class="cursor"></span>'
+  '<span class="c"># 4. compromised worker-rogue revoked in CIS-8</span>',
+  '<span class="b">GET</span> /datasets/concordance\n<span class="r">← 403 WORKER_KEY_REVOKED</span>  (worker-alpha stays 200)<span class="cursor"></span>'
 ];
 let i = 0;
 function next() {
   if (i >= lines.length) { setTimeout(() => { el.innerHTML = ''; i = 0; next(); }, 4500); return; }
   el.innerHTML += (i ? '\n' : '') + lines[i++];
-  setTimeout(next, i % 2 ? 360 : 920);
+  setTimeout(next, i % 2 ? 350 : 900);
 }
 if (matchMedia('(prefers-reduced-motion: reduce)').matches) { el.innerHTML = lines.join('\n'); } else next();
 </script>
