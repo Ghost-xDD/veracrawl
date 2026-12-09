@@ -6,6 +6,7 @@ fleet-state.json
 fleet-keys.json
 fleet-progress.json
 audit-receipts.jsonl
+verifier-key.json
 *.tsbuildinfo
 .DS_Store
 /plans/**

@@ -21,7 +21,7 @@ export function PublisherPage() {
         </article>
         <article className="vc-card">
           <h2>Owner account</h2>
-          <p>This account mints the agent and does not receive EURR from crawls.</p>
+          <p>This account mints the agent and does not receive EURQ from crawls.</p>
           <CopyValue value={publisher.ownerAccount} label="owner account" />
         </article>
       </div>

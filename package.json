@@ -8,6 +8,8 @@
     "preview": "vite preview",
     "typecheck": "tsc --noEmit && tsc --noEmit -p tsconfig.node.json",
     "edge": "tsx edge/server.ts",
+    "verifier": "tsx verifier/server.ts",
+    "crawl": "tsx crawler/fetch.ts",
     "fleet:setup": "tsx fleet/setup-fleet.ts",
     "test:edge": "tsx --test edge/app.test.ts"
   },
@@ -21,7 +23,10 @@
     "@fontsource/source-sans-3": "^5.2.6",
     "@noble/curves": "^2.5.0",
     "@noble/hashes": "^2.5.0",
+    "@x402/concordium": "^2.32.0",
+    "@x402/core": "^2.32.0",
     "express": "^4.21.2",
+    "jose": "^6.3.0",
     "react": "^19.1.0",
     "react-dom": "^19.1.0",
     "react-router-dom": "^7.6.2"

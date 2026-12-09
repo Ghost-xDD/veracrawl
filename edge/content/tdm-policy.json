@@ -4,9 +4,9 @@
   "tdmReservation": 1,
   "permittedUses": ["retrieval", "training", "citation"],
   "price": {
-    "asset": "EURR",
+    "asset": "EURQ",
     "amount": "20000",
-    "displayAmount": "0.02 EURR",
+    "displayAmount": "0.02 EURQ",
     "quotaRequests": 100,
     "ttlSeconds": 900
   },

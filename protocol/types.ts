@@ -22,7 +22,7 @@ export type PaymentRequired = {
   x402: {
     scheme: "exact"
     network: string
-    asset: "EURR"
+    asset: "EURQ"
     amount: string
     displayAmount: string
     payTo: string
@@ -100,7 +100,7 @@ export type ConsoleSnapshot = {
     ttlSeconds: number
   }
   price: {
-    asset: "EURR"
+    asset: "EURQ"
     amount: string
     displayAmount: string
     network: string
@@ -120,7 +120,7 @@ export type TdmPolicy = {
   tdmReservation: 1
   permittedUses: string[]
   price: {
-    asset: "EURR"
+    asset: "EURQ"
     amount: string
     displayAmount: string
     quotaRequests: number

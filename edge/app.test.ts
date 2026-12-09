@@ -1,13 +1,22 @@
-import { createHash } from "node:crypto"
+import { createHash, randomBytes } from "node:crypto"
 import { once } from "node:events"
 import { mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs"
+import type { IncomingMessage } from "node:http"
 import { createServer, type Server } from "node:http"
 import { tmpdir } from "node:os"
 import path from "node:path"
 import assert from "node:assert/strict"
 import test from "node:test"
+import { secp256k1 } from "@noble/curves/secp256k1.js"
+import { exportJWK, generateKeyPair } from "jose"
 import type { Express } from "express"
-import { parseChallenge, parsePolicy, parseSnapshot } from "../protocol/parse"
+import { personalSign } from "../fleet/workers"
+import { requestSignaturePayload } from "../protocol/format"
+import { decodeReceiptHeader, parseChallenge, parsePolicy, parseSnapshot } from "../protocol/parse"
+import { workerSignatureValid } from "../shared/worker"
+import { openPassKeys } from "../verifier/keys"
+import { signPass } from "../verifier/pass"
+import { buildReceipt } from "../verifier/receipt"
 import { createApp } from "./app"
 import { contentDir, FACILITATOR_URL, loadSettings, type EdgeSettings } from "./config"
 import { createDomainVerifier } from "./domain"
@@ -54,9 +63,9 @@ test("TC-01 returns 402 bound to the served policy bytes", async () => {
     const challenge = parseChallenge(body)
     assert.equal(challenge.publisher.tdmPolicyHash, policyHash)
     assert.equal(challenge.x402.scheme, "exact")
-    assert.equal(challenge.x402.asset, "EURR")
+    assert.equal(challenge.x402.asset, "EURQ")
     assert.equal(challenge.x402.amount, "20000")
-    assert.equal(challenge.x402.displayAmount, "0.02 EURR")
+    assert.equal(challenge.x402.displayAmount, "0.02 EURQ")
     assert.equal(challenge.x402.network, "ccd:4221332d34e1694168c2a0c0b3fd0f27")
     assert.equal(challenge.pass.quotaRequests, 100)
     assert.equal(challenge.pass.ttlSeconds, 900)
@@ -219,6 +228,175 @@ test("fleet state must match the publisher card", () => {
     assert.equal(withReceipts.receipts.length, 1)
     assert.equal(withReceipts.receipts[0]?.receiptId, "vc_rcpt_test")
   } finally {
+    rmSync(dir, { recursive: true, force: true })
+  }
+})
+
+test("worker signatures cover the method, path, timestamp, and nonce", () => {
+  const privateKey = secp256k1.utils.randomSecretKey()
+  const publicKeyHex = Buffer.from(secp256k1.getPublicKey(privateKey, false)).toString("hex")
+  const workerKeyId = `eip155:1:secp256k1-uncompressed:${publicKeyHex}`
+  const timestamp = String(Math.floor(Date.now() / 1000))
+  const nonce = "nonce-once-1"
+  const pathname = "/articles/2026-ai-report"
+  const signature = personalSign(
+    Buffer.from(privateKey).toString("hex"),
+    Buffer.from(requestSignaturePayload("GET", pathname, timestamp, nonce)),
+  )
+  assert.equal(workerSignatureValid(workerKeyId, "GET", pathname, timestamp, nonce, signature), true)
+  assert.equal(workerSignatureValid(workerKeyId, "GET", "/articles/citation-rules", timestamp, nonce, signature), false)
+})
+
+function readIncoming(req: IncomingMessage): Promise<string> {
+  return new Promise((resolve, reject) => {
+    const chunks: Buffer[] = []
+    req.on("data", (chunk: Buffer) => chunks.push(chunk))
+    req.on("end", () => resolve(Buffer.concat(chunks).toString("utf8")))
+    req.on("error", reject)
+  })
+}
+
+function workerHeaders(privateKey: Uint8Array, workerKeyId: string, pathname: string, agentId: string) {
+  const timestamp = String(Math.floor(Date.now() / 1000))
+  const nonce = randomBytes(8).toString("hex")
+  const signature = personalSign(
+    Buffer.from(privateKey).toString("hex"),
+    Buffer.from(requestSignaturePayload("GET", pathname, timestamp, nonce)),
+  )
+  return {
+    "x-veracrawl-agent-id": agentId,
+    "x-veracrawl-worker-key": workerKeyId,
+    "x-veracrawl-timestamp": timestamp,
+    "x-veracrawl-nonce": nonce,
+    "x-veracrawl-sig": signature,
+  }
+}
+
+test("a verifier rejection does not serve the article", async () => {
+  let hits = 0
+  const verifier = createServer((req, res) => {
+    hits += 1
+    req.resume()
+    res.writeHead(403, { "content-type": "application/json" })
+    res.end(JSON.stringify({ error: "METADATA_HASH_MISMATCH", message: "Card hash does not match." }))
+  })
+  verifier.listen(0, "127.0.0.1")
+  await once(verifier, "listening")
+  const address = verifier.address()
+  if (!address || typeof address === "string") throw new Error("Verifier test server has no port.")
+  try {
+    const app = createApp(quietSettings({ verifierUrl: `http://127.0.0.1:${address.port}` }), {
+      distDir: path.join(tmpdir(), "veracrawl-no-console"),
+    })
+    await withServer(app, async (url) => {
+      const refused = await fetch(`${url}/articles/2026-ai-report`, { headers: { "payment-signature": "not-a-real-payment" } })
+      const body = await refused.json() as { error: string }
+      assert.equal(refused.status, 403)
+      assert.equal(body.error, "METADATA_HASH_MISMATCH")
+      assert.equal(JSON.stringify(body).includes("<article>"), false)
+      assert.equal(hits, 1)
+    })
+  } finally {
+    verifier.close()
+    await once(verifier, "close")
+  }
+})
+
+test("a cleared pass serves the body and the next request stays on the edge", async () => {
+  const { publicKey, privateKey } = await generateKeyPair("EdDSA", { crv: "Ed25519", extractable: true })
+  const publicJwk = await exportJWK(publicKey)
+  const privateJwk = await exportJWK(privateKey)
+  const keys = await openPassKeys(publicJwk, privateJwk)
+  const signingKey = secp256k1.utils.randomSecretKey()
+  const publicKeyHex = Buffer.from(secp256k1.getPublicKey(signingKey, false)).toString("hex")
+  const workerKeyId = `eip155:1:secp256k1-uncompressed:${publicKeyHex}`
+  const dir = mkdtempSync(path.join(tmpdir(), "veracrawl-pass-"))
+  const settings = quietSettings({
+    passPublicJwk: publicJwk,
+    passPrivateJwk: privateJwk,
+    receiptsPath: path.join(dir, "audit.jsonl"),
+    receipts: [],
+  })
+  const settlementTxHash = "ab".repeat(32)
+  let hits = 0
+  const verifier = createServer((req, res) => {
+    void (async () => {
+      hits += 1
+      const parsed = JSON.parse(await readIncoming(req)) as {
+        url: string
+        contentSha256: string
+        contentType: string
+        policyHash: string
+        headers: Record<string, string>
+      }
+      const signed = await signPass(keys, {
+        publisherDid: settings.publisher.did,
+        workerKeyId,
+        agentId: settings.company.agentId,
+        ownerAccount: settings.company.ownerAccount,
+        clearanceMode: "x402_sponsored_eurq",
+        settlementTxHash,
+        tdmPolicyHash: parsed.policyHash,
+        quotaMax: 100,
+        ttlSeconds: 900,
+      })
+      const receipt = buildReceipt(keys.seed, {
+        url: parsed.url,
+        contentType: parsed.contentType,
+        contentSha256: parsed.contentSha256,
+        publisherDid: settings.publisher.did,
+        publisherRoyaltyWallet: settings.publisher.royaltyWallet,
+        tdmPolicyHash: parsed.policyHash,
+        crawlerAgentId: settings.company.agentId,
+        workerKeyId,
+        clearanceMode: "x402_sponsored_eurq",
+        settlementTxHash,
+      })
+      res.writeHead(200, { "content-type": "application/json" })
+      res.end(JSON.stringify({ pass: signed.token, receipt }))
+    })().catch(() => {
+      res.writeHead(500, { "content-type": "application/json" })
+      res.end(JSON.stringify({ error: "VERIFIER_UNAVAILABLE", message: "Test verifier failed." }))
+    })
+  })
+  verifier.listen(0, "127.0.0.1")
+  await once(verifier, "listening")
+  const address = verifier.address()
+  if (!address || typeof address === "string") throw new Error("Verifier test server has no port.")
+  settings.verifierUrl = `http://127.0.0.1:${address.port}`
+  try {
+    const app = createApp(settings, { distDir: path.join(tmpdir(), "veracrawl-no-console") })
+    await withServer(app, async (url) => {
+      const pathname = "/articles/2026-ai-report"
+      const cleared = await fetch(`${url}${pathname}`, {
+        headers: { ...workerHeaders(signingKey, workerKeyId, pathname, settings.company.agentId), "payment-signature": "test-payment" },
+      })
+      const article = Buffer.from(await cleared.arrayBuffer())
+      assert.equal(cleared.status, 200)
+      assert.deepEqual(article, readFileSync(path.join(contentDir, "articles", "2026-ai-report.html")))
+      const pass = cleared.headers.get("x-veracrawl-pass")
+      const receipt = decodeReceiptHeader(cleared.headers.get("x-concordium-tdm-receipt"))
+      assert.ok(pass)
+      assert.equal(receipt?.authorization.settlementTxHash, settlementTxHash)
+      assert.equal(hits, 1)
+
+      const again = workerHeaders(signingKey, workerKeyId, pathname, settings.company.agentId)
+      const cached = await fetch(`${url}${pathname}`, { headers: { ...again, "x-veracrawl-pass": pass } })
+      assert.equal(cached.status, 200)
+      assert.deepEqual(Buffer.from(await cached.arrayBuffer()), article)
+      const checkMs = Number(cached.headers.get("x-veracrawl-check-ms"))
+      assert.equal(Number.isFinite(checkMs), true)
+      assert.ok(checkMs < 2, `local check took ${checkMs}ms`)
+      assert.equal(hits, 1)
+
+      const replay = await fetch(`${url}${pathname}`, { headers: { ...again, "x-veracrawl-pass": pass } })
+      assert.equal(replay.status, 400)
+      assert.equal((await replay.json() as { error: string }).error, "INVALID_SIGNATURE_FORMAT")
+      assert.equal(hits, 1)
+    })
+  } finally {
+    verifier.close()
+    await once(verifier, "close")
     rmSync(dir, { recursive: true, force: true })
   }
 })

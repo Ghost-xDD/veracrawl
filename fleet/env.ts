@@ -27,8 +27,12 @@ function loadEnvFile(file: string) {
   }
 }
 
-export function requireEnv(name: string): string {
+export function loadProjectEnv() {
   loadEnvFile(path.join(root, ".env"))
+}
+
+export function requireEnv(name: string): string {
+  loadProjectEnv()
   const value = process.env[name]?.trim()
   if (!value) throw new Error(`${name} is empty.`)
   return value
