@@ -11,6 +11,7 @@
     "meridian": "tsx meridian/server.ts",
     "verifier": "tsx verifier/server.ts",
     "crawl": "tsx crawler/fetch.ts",
+    "export:art53": "tsx crawler/export-art53.ts",
     "fleet:setup": "tsx fleet/setup-fleet.ts",
     "test:edge": "tsx --test edge/app.test.ts"
   },

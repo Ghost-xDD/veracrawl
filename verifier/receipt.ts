@@ -48,3 +48,16 @@ export function buildReceipt(seed: Uint8Array, draft: ReceiptDraft): TdmReceipt 
   const signature = ed25519.sign(new TextEncoder().encode(canonicalJson(unsigned)), seed)
   return { ...unsigned, publisherSignature: `ed25519:${Buffer.from(signature).toString("hex")}` }
 }
+
+export function verifyPublisherSignature(receipt: TdmReceipt, publicKey: Uint8Array): boolean {
+  const match = /^ed25519:([0-9a-fA-F]{128})$/.exec(receipt.publisherSignature)
+  const hex = match?.[1]
+  if (!hex) return false
+  const { publisherSignature, ...unsigned } = receipt
+  if (!publisherSignature.startsWith("ed25519:")) return false
+  try {
+    return ed25519.verify(Buffer.from(hex, "hex"), new TextEncoder().encode(canonicalJson(unsigned)), publicKey, { zip215: false })
+  } catch {
+    return false
+  }
+}
