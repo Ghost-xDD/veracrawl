@@ -51,12 +51,14 @@ function buildAll(origin: string) {
   const outDir = path.join(repoRoot, "dist", "vercel")
   rmSync(outDir, { recursive: true, force: true })
   mkdirSync(path.join(outDir, "console"), { recursive: true })
+  mkdirSync(path.join(outDir, "docs"), { recursive: true })
   mkdirSync(path.join(outDir, "meridian"), { recursive: true })
 
   cpSync(path.join(repoRoot, "landing", "index.html"), path.join(outDir, "index.html"))
+  cpSync(path.join(repoRoot, "docs", "index.html"), path.join(outDir, "docs", "index.html"))
   cpSync(consoleBuild, path.join(outDir, "console"), { recursive: true })
   writeFileSync(path.join(outDir, "meridian", "index.html"), renderMeridianFrontPage(origin))
-  console.log(`Built Vercel bundle -> dist/vercel (/, /console, /meridian -> edge: ${origin})`)
+  console.log(`Built Vercel bundle -> dist/vercel (/, /docs, /console, /meridian -> edge: ${origin})`)
 }
 
 const mode = targetFlag(process.argv.slice(2))

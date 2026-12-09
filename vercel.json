@@ -5,6 +5,8 @@
   "rewrites": [
     { "source": "/console", "destination": "/console/index.html" },
     { "source": "/console/:path*", "destination": "/console/index.html" },
+    { "source": "/docs", "destination": "/docs/index.html" },
+    { "source": "/docs/", "destination": "/docs/index.html" },
     { "source": "/meridian", "destination": "/meridian/index.html" },
     { "source": "/meridian/", "destination": "/meridian/index.html" }
   ]

@@ -2,6 +2,8 @@
 
 **VeraCrawl is an open, CDN-agnostic alternative to Cloudflare’s Pay-Per-Crawl—turning passive `robots.txt` rules on any site into a non-custodial `HTTP 402` gate on Concordium with zero-gas `EURQ` settlement, free Web3 ID academic access, and signed EU AI Act compliance receipts.**
 
+**[Read the Documentation →](https://veracrawl.vercel.app/docs)** · **[Open Publisher Console →](https://veracrawl.vercel.app/console)** · **[Meridian Sample Publication →](https://veracrawl.vercel.app/meridian)**
+
 Cloudflare's Pay-Per-Crawl validated that AI content licensing is moving to **`HTTP 402 Payment Required`**, yet closed, invite-only rollouts lock publishers into a single CDN and custodial fiat broker, lose micro-payment margin to card fees, lack portable legal proof for **EU AI Act Article 53**, and shut out university researchers. VeraCrawl brings open `HTTP 402` rails to any CDN, Worker, or origin server:
 
 - **Zero-Gas Commercial Settlement (`0.00 CCD`):** AI fleets prove corporate `CIS-8004` / `CIS-8` worker identity and settle **`0.02 EURQ`** per 100-request `CrawlPass` through Concordium's hosted Protocol 10 `@x402` facilitator—landing directly in the publisher's decoupled `agentWallet` with zero `CCD` held by the crawler.
@@ -17,6 +19,7 @@ Cloudflare's Pay-Per-Crawl validated that AI content licensing is moving to **`H
 | Surface | URL | Purpose |
 | --- | --- | --- |
 | **VeraCrawl Overview** | [https://veracrawl.vercel.app](https://veracrawl.vercel.app) | Protocol overview, architecture & drop-in integration snippet |
+| **Documentation** | [https://veracrawl.vercel.app/docs](https://veracrawl.vercel.app/docs) | Full `veracrawl/1.0` protocol spec, HTTP headers, 7-step verifier & MCP guide |
 | **Publisher Console** | [https://veracrawl.vercel.app/console](https://veracrawl.vercel.app/console) | Concordium Wallet-authenticated desk for live receipts, fleet status & 402 challenges |
 | **Meridian Dispatch** | [https://veracrawl.vercel.app/meridian](https://veracrawl.vercel.app/meridian) | Sample publication whose full reports & datasets route through the live `HTTP 402` edge |
 | **Live `HTTP 402` Edge** | [`https://edge-production-d34da735.up.railway.app/articles/2026-ai-report`](https://edge-production-d34da735.up.railway.app/articles/2026-ai-report) | Stateless Express edge gate enforcing `veracrawl/1.0` against Concordium Testnet |
@@ -112,6 +115,7 @@ veracrawl/
 ├── protocol/      # Shared wire types, parsers, error codes & typed VeraCrawl HTTP client
 ├── web/           # React Publisher Console (/console) with Concordium Browser Wallet sign-in
 ├── meridian/      # Meridian Dispatch sample publication routing full articles/datasets to the edge
+├── docs/          # Technical documentation site (/docs)
 ├── landing/       # Public product & integration overview page
 └── tests/         # End-to-end Concordium Testnet verification suite (TC-01 through TC-06)
 ```

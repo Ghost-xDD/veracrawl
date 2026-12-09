@@ -1,0 +1,1010 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>VeraCrawl Documentation — Protocol, Edge Gate &amp; MCP Reference</title>
+<meta name="description" content="Technical documentation for VeraCrawl (veracrawl/1.0): open HTTP 402 AI content licensing, sponsored EURQ settlement on Concordium, CIS-8004/CIS-8 fleet governance, Web3 ID academic ZKPs, and EU AI Act Article 53 receipts.">
+<style>
+:root {
+  --bg: #f7f5f0;
+  --surface: #ffffff;
+  --surface-soft: #f0ede6;
+  --ink: #141615;
+  --muted: #5c615d;
+  --line: #e3ded4;
+  --line-strong: #cbc4b6;
+  --accent: #0e5b4a;
+  --accent-hover: #0a4538;
+  --accent-bright: #5ce0b8;
+  --accent-tint: #e8f3ef;
+  --warn: #8a5a12;
+  --warn-tint: #fbf3e3;
+  --danger: #9d2b26;
+  --danger-tint: #fdf0ef;
+  --dark: #101715;
+  --dark-elev: #16201d;
+  --dark-line: #24332e;
+  --dark-muted: #93a59e;
+  --radius: 16px;
+  --shadow-sm: 0 1px 2px rgba(20, 22, 21, 0.04), 0 6px 16px -6px rgba(20, 22, 21, 0.05);
+  --serif: "Newsreader", "Iowan Old Style", "Palatino Linotype", Palatino, Charter, Georgia, serif;
+  --sans: "Source Sans 3", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+  --mono: "Source Code Pro", "SF Mono", "JetBrains Mono", ui-monospace, Menlo, monospace;
+}
+
+* { box-sizing: border-box; margin: 0; padding: 0; }
+html { scroll-behavior: smooth; scroll-padding-top: 88px; }
+body {
+  font-family: var(--sans);
+  background:
+    radial-gradient(900px 420px at 78% 0%, rgba(14, 91, 74, 0.065), transparent 65%),
+    var(--bg);
+  color: var(--ink);
+  line-height: 1.62;
+  font-size: 16px;
+  -webkit-font-smoothing: antialiased;
+}
+a { color: var(--accent); text-decoration: none; }
+a:hover { text-decoration: underline; text-underline-offset: 3px; }
+::selection { background: var(--accent); color: #fff; }
+
+code {
+  font-family: var(--mono);
+  font-size: 0.85em;
+  background: rgba(20, 22, 21, 0.06);
+  padding: 2px 6px;
+  border-radius: 5px;
+  color: var(--ink);
+}
+
+/* Sticky Top Header */
+.topbar {
+  background: rgba(247, 245, 240, 0.86);
+  backdrop-filter: blur(14px);
+  -webkit-backdrop-filter: blur(14px);
+  border-bottom: 1px solid var(--line);
+  position: sticky;
+  top: 0;
+  z-index: 30;
+}
+.topbar-inner {
+  max-width: 1240px;
+  margin: 0 auto;
+  padding: 0 28px;
+  height: 66px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 20px;
+}
+.brand {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  color: var(--ink);
+  text-decoration: none;
+}
+.brand:hover { text-decoration: none; }
+.brand i {
+  width: 21px;
+  height: 21px;
+  border-radius: 6px;
+  background: linear-gradient(135deg, var(--accent), #19856d);
+  display: inline-block;
+  position: relative;
+}
+.brand i::after {
+  content: "";
+  position: absolute;
+  inset: 5px;
+  border-radius: 2px;
+  border: 1.5px solid #fff;
+}
+.brand strong {
+  font-family: var(--serif);
+  font-weight: 600;
+  font-size: 22px;
+  letter-spacing: -0.025em;
+}
+.badge {
+  font-family: var(--mono);
+  font-size: 11px;
+  font-weight: 600;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--accent);
+  background: var(--accent-tint);
+  border: 1px solid #c5dfd6;
+  padding: 2px 8px;
+  border-radius: 999px;
+}
+.top-links {
+  display: flex;
+  align-items: center;
+  gap: 22px;
+}
+.top-links a.navlink {
+  font-size: 14px;
+  font-weight: 500;
+  color: var(--muted);
+  text-decoration: none;
+}
+.top-links a.navlink:hover { color: var(--ink); }
+.btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  font-weight: 600;
+  font-size: 13.5px;
+  text-decoration: none;
+  padding: 8px 16px;
+  border-radius: 999px;
+  border: 1px solid var(--line-strong);
+  background: var(--surface);
+  color: var(--ink);
+  box-shadow: var(--shadow-sm);
+  transition: transform 0.15s, background 0.15s, border-color 0.15s;
+}
+.btn:hover { transform: translateY(-1px); border-color: var(--ink); text-decoration: none; }
+.btn.primary {
+  background: var(--accent);
+  border-color: var(--accent);
+  color: #fff;
+}
+.btn.primary:hover { background: var(--accent-hover); border-color: var(--accent-hover); }
+
+/* Main Docs Grid */
+.docs-shell {
+  max-width: 1240px;
+  margin: 0 auto;
+  padding: 38px 28px 88px;
+  display: grid;
+  grid-template-columns: 248px minmax(0, 1fr);
+  gap: 52px;
+  align-items: start;
+}
+
+/* Sticky Sidebar */
+.sidebar {
+  position: sticky;
+  top: 92px;
+  max-height: calc(100vh - 112px);
+  overflow-y: auto;
+  padding-right: 8px;
+}
+.toc-group { margin-bottom: 22px; }
+.toc-label {
+  font-family: var(--mono);
+  font-size: 11px;
+  font-weight: 600;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--muted);
+  margin-bottom: 8px;
+  padding-left: 10px;
+}
+.toc-list { list-style: none; display: grid; gap: 2px; }
+.toc-list a {
+  display: block;
+  font-size: 14px;
+  font-weight: 500;
+  color: var(--muted);
+  padding: 6px 10px;
+  border-radius: 8px;
+  border-left: 2px solid transparent;
+  text-decoration: none;
+  transition: color 0.12s, background 0.12s, border-color 0.12s;
+}
+.toc-list a:hover {
+  color: var(--ink);
+  background: rgba(20, 22, 21, 0.035);
+}
+.toc-list a.active {
+  color: var(--accent);
+  font-weight: 600;
+  background: var(--accent-tint);
+  border-left-color: var(--accent);
+}
+
+/* Content Typography */
+.content { max-width: 860px; }
+.eyebrow {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  font-family: var(--mono);
+  font-size: 11.5px;
+  font-weight: 600;
+  letter-spacing: 0.07em;
+  text-transform: uppercase;
+  color: var(--accent);
+  margin-bottom: 12px;
+}
+.eyebrow::before {
+  content: "";
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: #17a679;
+  box-shadow: 0 0 0 3px rgba(23, 166, 121, 0.18);
+}
+h1 {
+  font-family: var(--serif);
+  font-size: clamp(34px, 4.2vw, 48px);
+  line-height: 1.08;
+  font-weight: 500;
+  letter-spacing: -0.028em;
+  margin-bottom: 14px;
+}
+.lead {
+  font-size: 18px;
+  color: var(--muted);
+  line-height: 1.58;
+  margin-bottom: 28px;
+}
+.doc-section {
+  padding-top: 38px;
+  margin-top: 38px;
+  border-top: 1px solid var(--line);
+}
+.doc-section:first-of-type {
+  padding-top: 24px;
+  margin-top: 24px;
+}
+.sec-kicker {
+  font-family: var(--mono);
+  font-size: 11px;
+  font-weight: 600;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--accent);
+  display: block;
+  margin-bottom: 6px;
+}
+h2 {
+  font-family: var(--serif);
+  font-size: 29px;
+  font-weight: 500;
+  letter-spacing: -0.022em;
+  line-height: 1.15;
+  margin-bottom: 12px;
+}
+h3 {
+  font-family: var(--serif);
+  font-size: 21px;
+  font-weight: 500;
+  letter-spacing: -0.015em;
+  margin: 24px 0 8px;
+}
+p { margin-bottom: 14px; color: var(--ink); }
+ul.prose, ol.prose {
+  margin: 0 0 16px 20px;
+  display: grid;
+  gap: 8px;
+}
+ul.prose li, ol.prose li { padding-left: 4px; }
+
+/* Cards, Callouts & Grids */
+.card-grid {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 14px;
+  margin: 18px 0;
+}
+.card {
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  padding: 20px 22px;
+  box-shadow: var(--shadow-sm);
+}
+.card h4 {
+  font-family: var(--serif);
+  font-size: 19px;
+  font-weight: 500;
+  margin: 6px 0 6px;
+}
+.card p { font-size: 14.5px; color: var(--muted); margin: 0; }
+
+.callout {
+  padding: 15px 18px;
+  border-radius: 13px;
+  border: 1px solid #c5dfd6;
+  background: var(--accent-tint);
+  margin: 18px 0;
+  font-size: 14.8px;
+}
+.callout strong { color: var(--accent); }
+.callout.warn {
+  background: var(--warn-tint);
+  border-color: #ead7b0;
+}
+.callout.warn strong { color: var(--warn); }
+
+/* Code Blocks */
+.codeblock {
+  margin: 16px 0 20px;
+  border-radius: 14px;
+  border: 1px solid var(--dark-line);
+  background: linear-gradient(180deg, #151e1b 0%, #0d1311 100%);
+  color: #d7e5df;
+  overflow: hidden;
+  box-shadow: var(--shadow-sm);
+}
+.codeblock-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 8px 14px;
+  background: rgba(255, 255, 255, 0.03);
+  border-bottom: 1px solid var(--dark-line);
+  font-family: var(--mono);
+  font-size: 11.5px;
+  color: var(--dark-muted);
+}
+.copy-btn {
+  all: unset;
+  cursor: pointer;
+  font-family: var(--mono);
+  font-size: 11px;
+  font-weight: 600;
+  letter-spacing: 0.06em;
+  color: var(--accent-bright);
+  background: rgba(92, 224, 184, 0.12);
+  padding: 3px 9px;
+  border-radius: 5px;
+}
+.copy-btn:hover { background: rgba(92, 224, 184, 0.22); }
+.codeblock pre {
+  padding: 16px 18px;
+  overflow-x: auto;
+  font-family: var(--mono);
+  font-size: 12.8px;
+  line-height: 1.58;
+}
+.codeblock code {
+  background: transparent;
+  color: inherit;
+  padding: 0;
+  font-size: inherit;
+}
+
+/* Tables */
+.table-wrap {
+  margin: 16px 0 22px;
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: 14px;
+  overflow-x: auto;
+  box-shadow: var(--shadow-sm);
+}
+table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 14.5px;
+}
+th {
+  text-align: left;
+  font-family: var(--mono);
+  font-size: 11px;
+  font-weight: 600;
+  letter-spacing: 0.07em;
+  text-transform: uppercase;
+  color: var(--muted);
+  background: var(--surface-soft);
+  padding: 11px 16px;
+  border-bottom: 1px solid var(--line);
+}
+td {
+  padding: 12px 16px;
+  border-bottom: 1px solid var(--line);
+  vertical-align: top;
+}
+tr:last-child td { border-bottom: 0; }
+
+/* Pill tags */
+.pill {
+  display: inline-block;
+  font-family: var(--mono);
+  font-size: 11.5px;
+  font-weight: 600;
+  padding: 2px 8px;
+  border-radius: 999px;
+  background: var(--accent-tint);
+  color: var(--accent);
+}
+.pill.amber { background: var(--warn-tint); color: var(--warn); }
+.pill.crimson { background: var(--danger-tint); color: var(--danger); }
+
+footer {
+  background: #0b100e;
+  color: var(--dark-muted);
+  border-top: 1px solid var(--dark-line);
+  padding: 26px 28px;
+  font-size: 13.5px;
+}
+footer .inner {
+  max-width: 1240px;
+  margin: 0 auto;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 16px;
+}
+footer .links { display: flex; gap: 20px; }
+footer a { color: var(--dark-muted); }
+footer a:hover { color: #fff; text-decoration: none; }
+
+@media (max-width: 960px) {
+  .docs-shell { grid-template-columns: 1fr; gap: 28px; }
+  .sidebar {
+    position: static;
+    max-height: none;
+    background: var(--surface);
+    border: 1px solid var(--line);
+    border-radius: var(--radius);
+    padding: 16px;
+  }
+  .toc-group:last-child { margin-bottom: 0; }
+  .card-grid { grid-template-columns: 1fr; }
+  .top-links a.navlink { display: none; }
+}
+</style>
+</head>
+<body>
+
+<header class="topbar">
+  <div class="topbar-inner">
+    <div style="display:flex;align-items:center;gap:10px;">
+      <a class="brand" href="/"><i></i><strong>VeraCrawl</strong></a>
+      <span class="badge">Docs · v1.0</span>
+    </div>
+    <div class="top-links">
+      <a class="navlink" href="/">Overview</a>
+      <a class="navlink" href="/meridian">Meridian Sample</a>
+      <a class="navlink" href="https://github.com/Ghost-xDD/veracrawl" target="_blank" rel="noreferrer">GitHub</a>
+      <a class="btn primary" href="/console">Open Console</a>
+    </div>
+  </div>
+</header>
+
+<div class="docs-shell">
+  <aside class="sidebar" aria-label="Documentation navigation">
+    <div class="toc-group">
+      <div class="toc-label">Getting Started</div>
+      <ul class="toc-list">
+        <li><a href="#overview" class="active">Overview</a></li>
+        <li><a href="#quickstart">Quick Start</a></li>
+        <li><a href="#deployments">Live Endpoints</a></li>
+      </ul>
+    </div>
+    <div class="toc-group">
+      <div class="toc-label">Protocol Spec</div>
+      <ul class="toc-list">
+        <li><a href="#lifecycle">HTTP 402 Lifecycle</a></li>
+        <li><a href="#verifier">7-Step On-Chain Verifier</a></li>
+        <li><a href="#headers">HTTP Headers &amp; Signatures</a></li>
+        <li><a href="#errors">Status &amp; Error Codes</a></li>
+      </ul>
+    </div>
+    <div class="toc-group">
+      <div class="toc-label">Integration</div>
+      <ul class="toc-list">
+        <li><a href="#publishers">Publisher Edge &amp; Auth</a></li>
+        <li><a href="#mcp">AI Agents &amp; MCP Server</a></li>
+        <li><a href="#compliance">Fleet Ops &amp; EU AI Act</a></li>
+        <li><a href="#testnet">Concordium Testnet Proofs</a></li>
+      </ul>
+    </div>
+  </aside>
+
+  <main class="content">
+    <section id="overview">
+      <span class="eyebrow">veracrawl/1.0 · Technical Reference</span>
+      <h1>VeraCrawl Documentation</h1>
+      <p class="lead">
+        VeraCrawl is an open, CDN-agnostic alternative to Cloudflare’s Pay-Per-Crawl—turning passive <code>robots.txt</code> rules on any site into a non-custodial <code>HTTP 402</code> gate on Concordium with zero-gas <code>EURQ</code> settlement, free Web3 ID academic access, and signed EU AI Act compliance receipts.
+      </p>
+
+      <div class="card-grid">
+        <div class="card">
+          <span class="pill">0.00 CCD Gas</span>
+          <h4>Sponsored EURQ Settlement</h4>
+          <p>Commercial crawlers pay <code>0.02 EURQ</code> per 100-request pass via Concordium Protocol 10 &amp; <code>@x402/concordium</code>—holding zero native <code>CCD</code> while royalties land straight in the publisher's decoupled <code>agentWallet</code>.</p>
+        </div>
+        <div class="card">
+          <span class="pill">&lt; 2 ms Fast Path</span>
+          <h4>Stateless Edge Validation</h4>
+          <p>After initial 7-step on-chain clearance, the next 99 requests validate locally at the edge in under <code>2 ms</code> with zero RPC calls using an Ed25519 <code>CrawlPass</code> JWT and per-request worker signatures.</p>
+        </div>
+        <div class="card">
+          <span class="pill">0.00 EURQ · Zero PII</span>
+          <h4>Academic Web3 ID ZKP</h4>
+          <p>University researchers exercise statutory TDM exemptions via Concordium Web3 ID attribute proofs—clearing the exact same gate for free without exposing personal identity.</p>
+        </div>
+        <div class="card">
+          <span class="pill">EU AI Act Art. 53</span>
+          <h4>Cryptographic TDM Receipts</h4>
+          <p>Every <code>200 OK</code> response attaches a signed <code>X-Concordium-TDM-Receipt</code> binding content SHA-256, policy SHA-256, worker key, and L1 settlement hash.</p>
+        </div>
+      </div>
+    </section>
+
+    <section id="quickstart" class="doc-section">
+      <span class="sec-kicker">Getting Started</span>
+      <h2>Quick Start</h2>
+      <p>Clone the repository, build the Publisher Console and TypeScript workspaces, and run the offline unit suite (16 tests covering the <code>402</code> gate, <code>&lt;2 ms</code> pass cache, Concordium Wallet auth, MCP tool, and Article 53 exporter):</p>
+
+      <div class="codeblock">
+        <div class="codeblock-head">
+          <span>bash</span>
+          <button class="copy-btn" type="button" data-copy="git clone https://github.com/Ghost-xDD/veracrawl.git&#10;cd veracrawl&#10;npm install&#10;npm run build&#10;npm run test:unit">COPY</button>
+        </div>
+        <pre><code>git clone https://github.com/Ghost-xDD/veracrawl.git
+cd veracrawl
+npm install
+npm run build
+npm run test:unit</code></pre>
+      </div>
+
+      <p>To run the full local stack against Concordium Testnet, copy <code>.env.example</code> to <code>.env</code>, start the private verifier and public edge proxy, and trigger the end-to-end demo:</p>
+
+      <div class="codeblock">
+        <div class="codeblock-head">
+          <span>bash · 3 terminals</span>
+          <button class="copy-btn" type="button" data-copy="cp .env.example .env&#10;# Terminal 1: Private 7-step verifier (:8788)&#10;npm run verifier&#10;&#10;# Terminal 2: Public HTTP 402 edge gate + /console (:8787)&#10;npm run edge&#10;&#10;# Terminal 3: End-to-end 402 -> sponsored EURQ -> <2ms cache -> Art. 53 export&#10;npm run demo">COPY</button>
+        </div>
+        <pre><code>cp .env.example .env
+# Terminal 1: Private 7-step verifier (:8788)
+npm run verifier
+
+# Terminal 2: Public HTTP 402 edge gate + /console (:8787)
+npm run edge
+
+# Terminal 3: End-to-end 402 -> sponsored EURQ -> &lt;2ms cache -> Art. 53 export
+npm run demo</code></pre>
+      </div>
+    </section>
+
+    <section id="deployments" class="doc-section">
+      <span class="sec-kicker">Hosted Environment</span>
+      <h2>Live Endpoints</h2>
+      <p>You can inspect the live Concordium Testnet deployment immediately without installing anything locally:</p>
+
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>Surface</th>
+              <th>URL</th>
+              <th>Description</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td><strong>Overview</strong></td>
+              <td><a href="/"><code>https://veracrawl.vercel.app</code></a></td>
+              <td>Product overview &amp; drop-in integration summary</td>
+            </tr>
+            <tr>
+              <td><strong>Publisher Console</strong></td>
+              <td><a href="/console"><code>https://veracrawl.vercel.app/console</code></a></td>
+              <td>Concordium Browser Wallet-gated desk for live receipts, fleet status &amp; policy</td>
+            </tr>
+            <tr>
+              <td><strong>Meridian Dispatch</strong></td>
+              <td><a href="/meridian"><code>https://veracrawl.vercel.app/meridian</code></a></td>
+              <td>Sample research publication whose full articles &amp; datasets route through the <code>402</code> gate</td>
+            </tr>
+            <tr>
+              <td><strong>Railway Edge Gate</strong></td>
+              <td><a href="https://edge-production-d34da735.up.railway.app/articles/2026-ai-report" target="_blank" rel="noreferrer"><code>edge-production-d34da735.up.railway.app</code></a></td>
+              <td>Stateless Express edge proxy enforcing <code>veracrawl/1.0</code></td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+
+      <p>Inspect a live <code>HTTP 402</code> challenge payload from your terminal:</p>
+      <div class="codeblock">
+        <div class="codeblock-head">
+          <span>bash</span>
+          <button class="copy-btn" type="button" data-copy="curl -s -i https://edge-production-d34da735.up.railway.app/articles/2026-ai-report | head -n 20">COPY</button>
+        </div>
+        <pre><code>curl -s -i https://edge-production-d34da735.up.railway.app/articles/2026-ai-report | head -n 20</code></pre>
+      </div>
+    </section>
+
+    <section id="lifecycle" class="doc-section">
+      <span class="sec-kicker">Protocol Specification</span>
+      <h2>HTTP 402 Lifecycle</h2>
+      <p>VeraCrawl operates over standard HTTP discovery endpoints and headers—requiring zero proprietary SDKs on the publisher's origin.</p>
+
+      <h3>1. Discovery Routes (Public)</h3>
+      <ul class="prose">
+        <li><code>GET /robots.txt</code> &amp; <code>GET /llms.txt</code> — Advertises <code>X-TDM-Policy: /.well-known/tdmrep.json</code>.</li>
+        <li><code>GET /.well-known/tdmrep.json</code> — W3C TDM Reservation (<code>tdm-reservation: 1</code>) pointing to <code>tdm-policy.json</code>.</li>
+        <li><code>GET /.well-known/tdm-policy.json</code> — Machine-readable pricing (<code>20000</code> atomic <code>EURQ</code> = <code>0.02 EURQ</code>), pass quota (<code>100</code> requests / <code>900s</code>), permitted uses, and statutory academic exemption notice.</li>
+        <li><code>GET /.well-known/agent-card.json</code> — Publisher A2A Agent Card carrying the <em>Verified by Concordium</em> badge extension and on-chain <code>CIS-8004</code> token binding.</li>
+      </ul>
+
+      <h3>2. The 402 Challenge Payload</h3>
+      <p>Any unauthenticated request to a gated resource (<code>/articles/:slug</code>, <code>/datasets/:id</code>) returns <code>402 Payment Required</code> bound to the exact SHA-256 hash of the served policy bytes:</p>
+
+      <div class="codeblock">
+        <div class="codeblock-head">
+          <span>HTTP/2 402 Payment Required · application/json</span>
+          <button class="copy-btn" type="button" data-copy='{"error":"payment_or_zkp_required","protocol":"veracrawl/1.0","publisher":{"did":"did:ccd:testnet:3uf3zUhoF9nC7cYK6CVyWgNKoEuiqDPHLhcbc7RGbXbXgcd3Zu","agentId":"2025","royaltyWallet":"3EgLrJfAY3wc1ymV4dHYnM8gvfPavhpsS1mAbyijNyXMsZo4aB","tdmPolicyUrl":"https://edge-production-d34da735.up.railway.app/.well-known/tdm-policy.json","tdmPolicyHash":"sha256:ff0d47353b6c156113785fcfd1017ea04d3e2b0d4b3739aed45de5a0f856bf76"},"x402":{"scheme":"exact","network":"ccd:4221332d34e1694168c2a0c0b3fd0f27","asset":"EURQ","amount":"20000","displayAmount":"0.02 EURQ","payTo":"3EgLrJfAY3wc1ymV4dHYnM8gvfPavhpsS1mAbyijNyXMsZo4aB","maxTimeoutSeconds":120,"extra":{"feePayer":"3U1m4EhpixbWB3d4qqNZkTzapzcWFjVobwkV1kEyLjiQFGGrS1"}},"pass":{"quotaRequests":100,"ttlSeconds":900}}'>COPY</button>
+        </div>
+        <pre><code>{
+  "error": "payment_or_zkp_required",
+  "protocol": "veracrawl/1.0",
+  "publisher": {
+    "did": "did:ccd:testnet:3uf3zUhoF9nC7cYK6CVyWgNKoEuiqDPHLhcbc7RGbXbXgcd3Zu",
+    "agentId": "2025",
+    "royaltyWallet": "3EgLrJfAY3wc1ymV4dHYnM8gvfPavhpsS1mAbyijNyXMsZo4aB",
+    "tdmPolicyUrl": "https://edge-production-d34da735.up.railway.app/.well-known/tdm-policy.json",
+    "tdmPolicyHash": "sha256:ff0d47353b6c156113785fcfd1017ea04d3e2b0d4b3739aed45de5a0f856bf76"
+  },
+  "x402": {
+    "scheme": "exact",
+    "network": "ccd:4221332d34e1694168c2a0c0b3fd0f27",
+    "asset": "EURQ",
+    "amount": "20000",
+    "displayAmount": "0.02 EURQ",
+    "payTo": "3EgLrJfAY3wc1ymV4dHYnM8gvfPavhpsS1mAbyijNyXMsZo4aB",
+    "maxTimeoutSeconds": 120,
+    "extra": { "feePayer": "3U1m4EhpixbWB3d4qqNZkTzapzcWFjVobwkV1kEyLjiQFGGrS1" }
+  },
+  "pass": { "quotaRequests": 100, "ttlSeconds": 900 },
+  "zkp": {
+    "verifierUrl": "https://web3id-verifier.testnet.concordium.com/v0/verify",
+    "challenge": "vc_chal_...",
+    "statement": [{ "type": "AttributeInSet", "attributeTag": "countryOfResidence", "set": ["DE","FR","NL","DK","SE","GB","US","CA","NG","KE"] }],
+    "quotaRequests": 100,
+    "ttlSeconds": 900
+  }
+}</code></pre>
+      </div>
+
+      <h3>3. Dual Clearance &amp; Sub-2ms Fast Path</h3>
+      <p>The crawler retries the request with per-request worker signature headers plus either <code>PAYMENT-SIGNATURE</code> (sponsored <code>@x402/concordium</code> <code>EURQ</code> transfer) or <code>X-ZKP-PROOF</code> (Concordium Web3 ID presentation). Once the private verifier completes all 7 checks, the edge returns <code>200 OK</code> with an Ed25519 <code>X-VERACRAWL-PASS</code> JWT and a signed <code>X-Concordium-TDM-Receipt</code>. The remaining 99 requests present <code>X-VERACRAWL-PASS</code> and clear locally at the edge in <code>&lt; 2 ms</code>.</p>
+    </section>
+
+    <section id="verifier" class="doc-section">
+      <span class="sec-kicker">Trust Architecture</span>
+      <h2>7-Step On-Chain Verifier</h2>
+      <p>During initial pass issuance (<code>verifier/checks.ts</code>), VeraCrawl never trusts self-reported headers—it verifies seven live invariants against Concordium Testnet via gRPC:</p>
+
+      <ol class="prose">
+        <li><strong>Contract Integrity:</strong> Confirms <code>CIS-8004</code> (<code>&lt;12802,0&gt;</code>) and <code>CIS-8</code> (<code>&lt;12801,0&gt;</code>) registry contracts exist and respond on-chain.</li>
+        <li><strong>Active Agent Status:</strong> Ensures both the crawler's corporate agent (<code>#2024</code>) and publisher agent (<code>#2025</code>) are active.</li>
+        <li><strong>Live CIS-2 Ownership:</strong> Confirms current NFT ownership for both agent tokens.</li>
+        <li><strong>Byte-Exact Agent Card Hash:</strong> Downloads the hosted <code>agent-card.json</code> and verifies its SHA-256 matches the on-chain <code>metadata_hash</code> (any 1-byte tamper fails closed with <code>403 METADATA_HASH_MISMATCH</code>).</li>
+        <li><strong>Per-Worker CIS-8 Key Binding:</strong> Verifies the signing worker key (e.g. <code>worker-alpha</code>) is actively authorized under the corporate agent and not revoked.</li>
+        <li><strong>Decoupled Royalty Wallet:</strong> Verifies <code>payTo</code> matches the publisher's on-chain <code>agentWallet</code>, isolated from the governance <code>ownerAccount</code>.</li>
+        <li><strong>Sponsored Settlement or ZKP Finality:</strong> Settles the Protocol 10 sponsored <code>EURQ</code> transfer via Concordium's hosted facilitator (<code>0.00 CCD</code> crawler fee) or validates the Web3 ID zero-knowledge proof.</li>
+      </ol>
+
+      <div class="callout">
+        <strong>Strict Key Custody:</strong> <code>FACILITATOR_API_KEY</code> lives exclusively on the private <code>verifier</code> service. Neither the public <code>edge</code> proxy nor the browser console ever holds wallet seeds or facilitator credentials.
+      </div>
+    </section>
+
+    <section id="headers" class="doc-section">
+      <span class="sec-kicker">Wire Format</span>
+      <h2>HTTP Headers &amp; Signatures</h2>
+
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>Header</th>
+              <th>Direction</th>
+              <th>Purpose</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td><code>X-VERACRAWL-AGENT-ID</code></td>
+              <td>Request</td>
+              <td>Corporate <code>CIS-8004</code> agent identifier (e.g., <code>2024</code>)</td>
+            </tr>
+            <tr>
+              <td><code>X-VERACRAWL-WORKER-KEY</code></td>
+              <td>Request</td>
+              <td>CAIP-formatted uncompressed secp256k1 worker key registered in <code>CIS-8</code></td>
+            </tr>
+            <tr>
+              <td><code>X-VERACRAWL-TIMESTAMP</code></td>
+              <td>Request</td>
+              <td>Unix epoch seconds (enforced within a strict ±60s replay window)</td>
+            </tr>
+            <tr>
+              <td><code>X-VERACRAWL-NONCE</code></td>
+              <td>Request</td>
+              <td>Single-use random nonce tracked in the edge replay cache</td>
+            </tr>
+            <tr>
+              <td><code>X-VERACRAWL-SIG</code></td>
+              <td>Request</td>
+              <td>Worker signature over <code>METHOD\nPATH\nTIMESTAMP\nNONCE</code></td>
+            </tr>
+            <tr>
+              <td><code>PAYMENT-SIGNATURE</code></td>
+              <td>Request</td>
+              <td>Base64-encoded <code>@x402/concordium</code> sponsored <code>EURQ</code> payment payload (initial pass)</td>
+            </tr>
+            <tr>
+              <td><code>X-ZKP-PROOF</code></td>
+              <td>Request</td>
+              <td>Base64-encoded Concordium Web3 ID zero-knowledge presentation (academic track)</td>
+            </tr>
+            <tr>
+              <td><code>X-VERACRAWL-PASS</code></td>
+              <td>Both</td>
+              <td>Ed25519 JWT pass issued on clearance and sent on the next 99 fast-path requests</td>
+            </tr>
+            <tr>
+              <td><code>X-Concordium-TDM-Receipt</code></td>
+              <td>Response</td>
+              <td>Base64url publisher-signed TDM compliance receipt attached to every <code>200 OK</code></td>
+            </tr>
+            <tr>
+              <td><code>X-Veracrawl-Check-Ms</code></td>
+              <td>Response</td>
+              <td>Local edge fast-path verification latency in milliseconds (typically <code>0.3–1.6 ms</code>)</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <section id="errors" class="doc-section">
+      <span class="sec-kicker">Diagnostics</span>
+      <h2>Status &amp; Error Codes</h2>
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>HTTP</th>
+              <th>Code</th>
+              <th>Cause</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td><span class="pill amber">402</span></td>
+              <td><code>payment_or_zkp_required</code></td>
+              <td>Request lacked a clearance header or cached <code>CrawlPass</code>.</td>
+            </tr>
+            <tr>
+              <td><span class="pill crimson">400</span></td>
+              <td><code>INVALID_SIGNATURE_FORMAT</code></td>
+              <td>Missing worker headers, expired timestamp (&gt;60s), replayed nonce, or invalid worker signature.</td>
+            </tr>
+            <tr>
+              <td><span class="pill crimson">403</span></td>
+              <td><code>WORKER_KEY_REVOKED</code></td>
+              <td>Worker key was revoked on-chain in <code>CIS-8</code> or pushed to the edge revocation set.</td>
+            </tr>
+            <tr>
+              <td><span class="pill crimson">403</span></td>
+              <td><code>METADATA_HASH_MISMATCH</code></td>
+              <td>Served <code>agent-card.json</code> bytes do not match the on-chain <code>CIS-8004</code> <code>metadata_hash</code>.</td>
+            </tr>
+            <tr>
+              <td><span class="pill crimson">401</span></td>
+              <td><code>INVALID_SIGNATURE</code> / <code>UNAUTHORIZED</code></td>
+              <td>Publisher Console Concordium Wallet challenge expired, failed verification, or missing Bearer JWT.</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <section id="publishers" class="doc-section">
+      <span class="sec-kicker">For Publishers</span>
+      <h2>Publisher Edge &amp; Console Auth</h2>
+      <p>In production, deploy <strong><code>verifier</code></strong> on private internal networking (holding <code>FACILITATOR_API_KEY</code> and <code>PASS_SIGNING_JWK</code>) and <strong><code>edge</code></strong> on a public HTTPS domain in front of your protected routes.</p>
+
+      <h3>Concordium Browser Wallet Authentication (<code>/console</code>)</h3>
+      <p>The Publisher Console authenticates the publisher's <code>ownerAccount</code> off-chain at zero gas cost:</p>
+      <ol class="prose">
+        <li><code>POST /auth/challenge</code> — Validates the Base58 Concordium address against <code>publisher.ownerAccount</code> (plus optional <code>PUBLISHER_AUTH_ACCOUNTS</code>) and issues a single-use 5-minute nonce message.</li>
+        <li><code>window.concordium.signMessage(address, message)</code> — Publisher signs the challenge in Concordium Browser Wallet (<code>0 CCD</code>).</li>
+        <li><code>POST /auth/verify</code> — Edge fetches live account credentials via <code>ConcordiumGRPCWebClient</code>, verifies the signature with <code>verifyMessageSignature</code> (<code>@concordium/web-sdk</code>), and returns a 12-hour <code>HS256</code> Bearer JWT.</li>
+        <li><code>GET /auth/session</code> &amp; <code>GET /console/snapshot</code> — Validates <code>Authorization: Bearer &lt;token&gt;</code> (enforced at the API layer when <code>PUBLISHER_AUTH=required</code>).</li>
+      </ol>
+
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>Variable</th>
+              <th>Service</th>
+              <th>Description</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td><code>FACILITATOR_API_KEY</code></td>
+              <td><code>verifier</code> only</td>
+              <td>API key for Concordium's hosted <code>x402</code> testnet facilitator</td>
+            </tr>
+            <tr>
+              <td><code>PASS_SIGNING_JWK</code></td>
+              <td><code>verifier</code> &amp; <code>edge</code></td>
+              <td>Ed25519 JWK used to sign and locally verify <code>CrawlPass</code> JWTs &amp; TDM receipts</td>
+            </tr>
+            <tr>
+              <td><code>FLEET_STATE_JSON</code></td>
+              <td><code>verifier</code> &amp; <code>edge</code></td>
+              <td>Single-line JSON binding publisher/company <code>CIS-8004</code> IDs, wallets &amp; <code>CIS-8</code> workers</td>
+            </tr>
+            <tr>
+              <td><code>PUBLISHER_AUTH</code></td>
+              <td><code>edge</code></td>
+              <td>Set to <code>required</code> to enforce Concordium Wallet Bearer JWTs on <code>/console/snapshot</code></td>
+            </tr>
+            <tr>
+              <td><code>SESSION_SECRET</code></td>
+              <td><code>edge</code></td>
+              <td>32+ byte secret for signing publisher console session JWTs across restarts</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <section id="mcp" class="doc-section">
+      <span class="sec-kicker">For AI Builders</span>
+      <h2>AI Agents &amp; MCP Server</h2>
+      <p>VeraCrawl includes a stdio Model Context Protocol server (<code>crawler/mcp.ts</code>) exposing <code>verified_crawl_fetch</code>. Add it to Cursor (<code>.cursor/mcp.json</code>) or Claude Desktop (<code>claude_desktop_config.json</code>) so agents automatically settle <code>HTTP 402</code> challenges, cache passes, and cite explorer links:</p>
+
+      <div class="codeblock">
+        <div class="codeblock-head">
+          <span>.cursor/mcp.json</span>
+          <button class="copy-btn" type="button" data-copy='{&#10;  "mcpServers": {&#10;    "veracrawl": {&#10;      "command": "npx",&#10;      "args": ["tsx", "/absolute/path/to/veracrawl/crawler/mcp.ts"],&#10;      "env": {&#10;        "EDGE_URL": "https://edge-production-d34da735.up.railway.app"&#10;      }&#10;    }&#10;  }&#10;}'>COPY</button>
+        </div>
+        <pre><code>{
+  "mcpServers": {
+    "veracrawl": {
+      "command": "npx",
+      "args": ["tsx", "/absolute/path/to/veracrawl/crawler/mcp.ts"],
+      "env": {
+        "EDGE_URL": "https://edge-production-d34da735.up.railway.app"
+      }
+    }
+  }
+}</code></pre>
+      </div>
+
+      <p>You can also invoke the crawler directly from the CLI for either clearance track:</p>
+      <div class="codeblock">
+        <div class="codeblock-head">
+          <span>bash</span>
+          <button class="copy-btn" type="button" data-copy="# Commercial sponsored EURQ track (0.00 CCD gas)&#10;npm run crawl -- --url https://edge-production-d34da735.up.railway.app/articles/2026-ai-report --worker worker-alpha --mode commercial_x402&#10;&#10;# Academic Web3 ID ZKP track (0.00 EURQ, zero PII)&#10;npm run crawl -- --url https://edge-production-d34da735.up.railway.app/articles/2026-ai-report --worker worker-alpha --mode academic_zkp">COPY</button>
+        </div>
+        <pre><code># Commercial sponsored EURQ track (0.00 CCD gas)
+npm run crawl -- --url https://edge-production-d34da735.up.railway.app/articles/2026-ai-report --worker worker-alpha --mode commercial_x402
+
+# Academic Web3 ID ZKP track (0.00 EURQ, zero PII)
+npm run crawl -- --url https://edge-production-d34da735.up.railway.app/articles/2026-ai-report --worker worker-alpha --mode academic_zkp</code></pre>
+      </div>
+    </section>
+
+    <section id="compliance" class="doc-section">
+      <span class="sec-kicker">Governance &amp; Legal</span>
+      <h2>Fleet Ops &amp; EU AI Act Article 53</h2>
+      <p>Every cleared fetch appends its publisher-signed <code>X-Concordium-TDM-Receipt</code> to <code>audit-receipts.jsonl</code>. Use the built-in CLI tools to test live key revocation, tamper resistance, and regulatory export:</p>
+
+      <div class="codeblock">
+        <div class="codeblock-head">
+          <span>bash</span>
+          <button class="copy-btn" type="button" data-copy="# Export EU AI Act Article 53(1)(d) Markdown + JSON dossier&#10;npm run export:art53&#10;&#10;# Prove 1-byte agent-card.json tamper fails closed (403 METADATA_HASH_MISMATCH)&#10;npm run tamper:check&#10;&#10;# Revoke worker-rogue on CIS-8 while worker-alpha stays 200 OK&#10;npm run revoke:rogue&#10;&#10;# Re-bind worker-rogue on CIS-8&#10;npm run rebind:rogue">COPY</button>
+        </div>
+        <pre><code># Export EU AI Act Article 53(1)(d) Markdown + JSON dossier
+npm run export:art53
+
+# Prove 1-byte agent-card.json tamper fails closed (403 METADATA_HASH_MISMATCH)
+npm run tamper:check
+
+# Revoke worker-rogue on CIS-8 while worker-alpha stays 200 OK
+npm run revoke:rogue
+
+# Re-bind worker-rogue on CIS-8
+npm run rebind:rogue</code></pre>
+      </div>
+    </section>
+
+    <section id="testnet" class="doc-section">
+      <span class="sec-kicker">On-Chain Verification</span>
+      <h2>Concordium Testnet Proofs</h2>
+      <p>All VeraCrawl contracts, decoupled wallets, worker keys, and sponsored <code>EURQ</code> settlements are publicly verifiable on Concordium Testnet (<code>ccd:4221332d34e1694168c2a0c0b3fd0f27</code>):</p>
+
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>Artifact</th>
+              <th>Identifier / Explorer Link</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td><strong>Registry Contracts</strong></td>
+              <td><code>CIS-8004</code> <code>&lt;12802,0&gt;</code> · <code>CIS-8</code> <code>&lt;12801,0&gt;</code></td>
+            </tr>
+            <tr>
+              <td><strong>Publisher Royalty <code>agentWallet</code></strong></td>
+              <td><a href="https://ccdexplorer.io/testnet/account/3EgLrJfAY3wc1ymV4dHYnM8gvfPavhpsS1mAbyijNyXMsZo4aB" target="_blank" rel="noreferrer"><code>3EgLrJfAY3wc1ymV4dHYnM8gvfPavhpsS1mAbyijNyXMsZo4aB</code></a></td>
+            </tr>
+            <tr>
+              <td><strong>Company Agent (#2024)</strong></td>
+              <td><a href="https://ccdexplorer.io/testnet/transaction/fa87c865281b3103d59861f783c1be8b97b0ae71c899af8f59b16a4296ec04f8" target="_blank" rel="noreferrer"><code>fa87c865...96ec04f8</code></a></td>
+            </tr>
+            <tr>
+              <td><strong>Publisher Agent (#2025)</strong></td>
+              <td><a href="https://ccdexplorer.io/testnet/transaction/db93b9cd461ea5840c9a71e9ca793fa56054dab2148133b8fa00c6bd9e088fc3" target="_blank" rel="noreferrer"><code>db93b9cd...9e088fc3</code></a> · <code>setAgentWallet</code> <a href="https://ccdexplorer.io/testnet/transaction/28d9f515b1d43b6f745eca2deaae8785d1a32099e5613e37650f20f55e990655" target="_blank" rel="noreferrer"><code>28d9f515...5e990655</code></a></td>
+            </tr>
+            <tr>
+              <td><strong>CIS-8 Worker Keys</strong></td>
+              <td><code>worker-alpha</code> <a href="https://ccdexplorer.io/testnet/transaction/51d6ee522130bc77b848bfbdff42f963c2388246baa40a36639794b60933f9a7" target="_blank" rel="noreferrer"><code>51d6ee52...0933f9a7</code></a> · <code>worker-rogue</code> <a href="https://ccdexplorer.io/testnet/transaction/73a8a0bfc35be842f38f5ab406f66082d9b0ef4c6e98a598c8068ce85db99a76" target="_blank" rel="noreferrer"><code>73a8a0bf...5db99a76</code></a></td>
+            </tr>
+            <tr>
+              <td><strong>Sponsored <code>EURQ</code> Settlements</strong></td>
+              <td><a href="https://ccdexplorer.io/testnet/transaction/a894d0e94a8368de88ad9f2451499cd2f70344e2c566f7bc247aa8ad0d2f69c4" target="_blank" rel="noreferrer"><code>a894d0e9...0d2f69c4</code></a> · <a href="https://ccdexplorer.io/testnet/transaction/6c92bbc3913c4e42578044d20da4648b5d783a759a9c89c215145906737c53aa" target="_blank" rel="noreferrer"><code>6c92bbc3...737c53aa</code></a></td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+  </main>
+</div>
+
+<footer>
+  <div class="inner">
+    <span>© 2026 VeraCrawl · Built on Concordium</span>
+    <div class="links">
+      <a href="/">Overview</a>
+      <a href="/docs">Documentation</a>
+      <a href="/console">Publisher Console</a>
+      <a href="/meridian">Meridian Sample</a>
+      <a href="https://github.com/Ghost-xDD/veracrawl" target="_blank" rel="noreferrer">GitHub</a>
+    </div>
+  </div>
+</footer>
+
+<script>
+document.querySelectorAll('[data-copy]').forEach((btn) => {
+  btn.addEventListener('click', () => {
+    if (navigator.clipboard) navigator.clipboard.writeText(btn.getAttribute('data-copy') || '');
+    btn.textContent = 'COPIED';
+    setTimeout(() => { btn.textContent = 'COPY'; }, 1400);
+  });
+});
+
+const tocLinks = Array.from(document.querySelectorAll('.toc-list a'));
+const sections = tocLinks
+  .map((link) => document.querySelector(link.getAttribute('href')))
+  .filter(Boolean);
+
+function syncActiveToc() {
+  const offset = window.scrollY + 130;
+  let current = sections[0];
+  for (const sec of sections) {
+    if (sec.offsetTop <= offset) current = sec;
+  }
+  if (!current) return;
+  tocLinks.forEach((link) => {
+    link.classList.toggle('active', link.getAttribute('href') === '#' + current.id);
+  });
+}
+window.addEventListener('scroll', syncActiveToc, { passive: true });
+syncActiveToc();
+</script>
+</body>
+</html>

@@ -173,6 +173,9 @@ function Shell() {
             <a className="vc-textlink" href="/">
               Overview
             </a>
+            <a className="vc-textlink" href="/docs">
+              Docs
+            </a>
             <span>This browser does not hold the facilitator key.</span>
           </div>
         </footer>
