@@ -27,7 +27,7 @@ type WalletContextValue = {
   session: AuthSession | null
   token: string | null
   error: string | null
-  connect: () => Promise<void>
+  connect: (forcePrompt?: boolean) => Promise<void>
   signIn: () => Promise<void>
   disconnect: () => void
 }
@@ -152,6 +152,7 @@ export function WalletProvider({ children }: { children: ReactNode }) {
 
   const disconnect = useCallback(() => {
     saveStoredSession(null)
+    setConnectedAddress(null)
     setStored(null)
     setError(null)
     setStatus("disconnected")
@@ -181,7 +182,7 @@ export function WalletProvider({ children }: { children: ReactNode }) {
     }
   }, [disconnect, stored, walletInstalled])
 
-  const connect = useCallback(async () => {
+  const connect = useCallback(async (forcePrompt = false) => {
     if (inFlightRef.current) return
     const provider = window.concordium
     if (!provider) {
@@ -195,7 +196,7 @@ export function WalletProvider({ children }: { children: ReactNode }) {
     setStatus("connecting")
 
     try {
-      const existing = await provider.getMostRecentlySelectedAccount()
+      const existing = forcePrompt ? undefined : await provider.getMostRecentlySelectedAccount()
       const address = existing ?? (await provider.connect())
       if (!address) {
         setStatus("disconnected")

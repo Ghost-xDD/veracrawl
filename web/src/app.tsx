@@ -98,6 +98,16 @@ function WalletGate() {
         >
           {buttonLabel}
         </button>
+        {hasAccount ? (
+          <>
+            <button type="button" className="vc-button" disabled={busy} onClick={() => void wallet.connect(true)}>
+              Switch account
+            </button>
+            <button type="button" className="vc-button" disabled={busy} onClick={wallet.disconnect}>
+              Disconnect
+            </button>
+          </>
+        ) : null}
       </div>
     </section>
   )
