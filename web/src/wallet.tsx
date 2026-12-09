@@ -192,11 +192,22 @@ export function WalletProvider({ children }: { children: ReactNode }) {
 
       const challenge = await edgeClient.authChallenge(address)
       if (freshlyConnected) {
-        await new Promise((resolve) => window.setTimeout(resolve, 150))
+        await new Promise((resolve) => window.setTimeout(resolve, 400))
       }
       setStatus("signing")
 
-      const signature = await provider.signMessage(address, challenge.message)
+      let signature: unknown
+      try {
+        signature = await provider.signMessage(address, challenge.message)
+      } catch (signErr) {
+        const msg = signErr instanceof Error ? signErr.message : String(signErr ?? "")
+        if (freshlyConnected && /another prompt is already open/i.test(msg)) {
+          await new Promise((resolve) => window.setTimeout(resolve, 600))
+          signature = await provider.signMessage(address, challenge.message)
+        } else {
+          throw signErr
+        }
+      }
       const verified = await edgeClient.authVerify({
         address,
         nonce: challenge.nonce,
