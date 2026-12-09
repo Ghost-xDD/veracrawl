@@ -53,12 +53,15 @@ function WalletGate() {
   }
 
   const busy = wallet.status === "connecting" || wallet.status === "signing"
+  const hasAccount = Boolean(wallet.connectedAddress)
   const buttonLabel =
     wallet.status === "connecting"
       ? "Connecting wallet…"
       : wallet.status === "signing"
         ? "Approve signature in wallet…"
-        : "Connect Concordium Wallet"
+        : hasAccount && wallet.connectedAddress
+          ? `Sign in with ${shortAddress(wallet.connectedAddress)}`
+          : "Connect Concordium Wallet"
 
   return (
     <section className="vc-card vc-auth-card" aria-labelledby="wallet-gate-title">
@@ -67,7 +70,9 @@ function WalletGate() {
         Connect Concordium Wallet
       </h1>
       <p>
-        Sign a one-time authentication challenge with your publisher Concordium account to open the workspace. Signing is off-chain and costs 0 CCD.
+        {hasAccount && wallet.connectedAddress
+          ? `Wallet ${shortAddress(wallet.connectedAddress)} is connected. Sign the one-time challenge to unlock the workspace (off-chain, 0 CCD).`
+          : "Connect your publisher Concordium account and sign a one-time challenge to open the workspace (off-chain, 0 CCD)."}
       </p>
       {wallet.error ? <ErrorBlock title="Wallet sign-in failed" detail={wallet.error} /> : null}
       {!wallet.walletInstalled ? (
@@ -85,7 +90,12 @@ function WalletGate() {
         </div>
       ) : null}
       <div className="vc-auth-actions">
-        <button type="button" className="vc-primary-btn" disabled={busy} onClick={() => void wallet.connect()}>
+        <button
+          type="button"
+          className="vc-primary-btn"
+          disabled={busy}
+          onClick={() => void (hasAccount ? wallet.signIn() : wallet.connect())}
+        >
           {buttonLabel}
         </button>
       </div>

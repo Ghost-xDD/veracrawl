@@ -23,10 +23,12 @@ type StoredSession = AuthSession & { token: string }
 type WalletContextValue = {
   status: WalletStatus
   walletInstalled: boolean
+  connectedAddress: string | null
   session: AuthSession | null
   token: string | null
   error: string | null
   connect: () => Promise<void>
+  signIn: () => Promise<void>
   disconnect: () => void
 }
 
@@ -83,19 +85,32 @@ function formatWalletError(error: unknown): string {
 
 export function WalletProvider({ children }: { children: ReactNode }) {
   const [walletInstalled, setWalletInstalled] = useState(() => typeof window !== "undefined" && Boolean(window.concordium))
+  const [connectedAddress, setConnectedAddress] = useState<string | null>(null)
   const [stored, setStored] = useState<StoredSession | null>(null)
   const [status, setStatus] = useState<WalletStatus>("checking")
   const [error, setError] = useState<string | null>(null)
   const inFlightRef = useRef(false)
 
   useEffect(() => {
+    const syncAccount = async () => {
+      const provider = window.concordium
+      setWalletInstalled(Boolean(provider))
+      if (!provider) return
+      try {
+        const account = await provider.getMostRecentlySelectedAccount()
+        if (account) setConnectedAddress(account)
+      } catch {
+        // Ignore initial account query errors.
+      }
+    }
+
     if (window.concordium) {
-      setWalletInstalled(true)
+      void syncAccount()
       return
     }
-    const onInitialized = () => setWalletInstalled(Boolean(window.concordium))
+    const onInitialized = () => void syncAccount()
     window.addEventListener("concordium#initialized", onInitialized, { once: true })
-    const timer = window.setTimeout(() => setWalletInstalled(Boolean(window.concordium)), 800)
+    const timer = window.setTimeout(() => void syncAccount(), 800)
     return () => {
       window.removeEventListener("concordium#initialized", onInitialized)
       window.clearTimeout(timer)
@@ -147,12 +162,14 @@ export function WalletProvider({ children }: { children: ReactNode }) {
     if (!provider?.on) return
 
     const onAccountChanged = (nextAddress?: string) => {
+      setConnectedAddress(nextAddress ?? null)
       if (!stored) return
       if (!nextAddress || nextAddress !== stored.address) {
         disconnect()
       }
     }
     const onAccountDisconnected = () => {
+      setConnectedAddress(null)
       if (stored) disconnect()
     }
 
@@ -178,36 +195,48 @@ export function WalletProvider({ children }: { children: ReactNode }) {
     setStatus("connecting")
 
     try {
-      let address = await provider.getMostRecentlySelectedAccount()
-      let freshlyConnected = false
-      if (!address) {
-        address = await provider.connect()
-        freshlyConnected = true
-      }
+      const existing = await provider.getMostRecentlySelectedAccount()
+      const address = existing ?? (await provider.connect())
       if (!address) {
         setStatus("disconnected")
         setError("No Concordium account was selected.")
         return
       }
+      setConnectedAddress(address)
+      setStatus("disconnected")
+    } catch (err) {
+      setStatus("disconnected")
+      setError(formatWalletError(err))
+    } finally {
+      inFlightRef.current = false
+    }
+  }, [])
+
+  const signIn = useCallback(async () => {
+    if (inFlightRef.current) return
+    const provider = window.concordium
+    if (!provider) {
+      setWalletInstalled(false)
+      setError("Concordium Browser Wallet extension was not detected in this browser.")
+      return
+    }
+
+    inFlightRef.current = true
+    setError(null)
+    setStatus("signing")
+
+    try {
+      const address = connectedAddress ?? (await provider.getMostRecentlySelectedAccount())
+      if (!address) {
+        setConnectedAddress(null)
+        setStatus("disconnected")
+        setError("Connect your Concordium wallet first.")
+        return
+      }
+      setConnectedAddress(address)
 
       const challenge = await edgeClient.authChallenge(address)
-      if (freshlyConnected) {
-        await new Promise((resolve) => window.setTimeout(resolve, 400))
-      }
-      setStatus("signing")
-
-      let signature: unknown
-      try {
-        signature = await provider.signMessage(address, challenge.message)
-      } catch (signErr) {
-        const msg = signErr instanceof Error ? signErr.message : String(signErr ?? "")
-        if (freshlyConnected && /another prompt is already open/i.test(msg)) {
-          await new Promise((resolve) => window.setTimeout(resolve, 600))
-          signature = await provider.signMessage(address, challenge.message)
-        } else {
-          throw signErr
-        }
-      }
+      const signature = await provider.signMessage(address, challenge.message)
       const verified = await edgeClient.authVerify({
         address,
         nonce: challenge.nonce,
@@ -226,17 +255,19 @@ export function WalletProvider({ children }: { children: ReactNode }) {
     } finally {
       inFlightRef.current = false
     }
-  }, [])
+  }, [connectedAddress])
 
   return (
     <WalletContext.Provider
       value={{
         status,
         walletInstalled,
+        connectedAddress,
         session: stored ? { address: stored.address, role: stored.role, expiresAt: stored.expiresAt } : null,
         token: stored?.token ?? null,
         error,
         connect,
+        signIn,
         disconnect,
       }}
     >
