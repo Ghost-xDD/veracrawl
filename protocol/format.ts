@@ -23,7 +23,7 @@ export function formatAtomicEurr(amount: string, decimals = 6): string {
   const whole = padded.slice(0, -decimals).replace(/^0+(?=\d)/, "")
   const fraction = padded.slice(-decimals).replace(/0+$/, "")
   const text = fraction ? `${whole}.${fraction}` : whole
-  return `${negative ? "-" : ""}${text} EURR`
+  return `${negative ? "-" : ""}${text} EURQ`
 }
 
 export function formatUtc(iso: string): string {

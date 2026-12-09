@@ -1,10 +1,12 @@
 import { existsSync, readFileSync } from "node:fs"
 import path from "node:path"
 import { fileURLToPath } from "node:url"
+import type { JWK } from "jose"
 import type { TdmReceipt, WorkerStatus } from "../protocol/types"
 import { createDomainVerifier, type DomainMode } from "./domain"
 
 export const TESTNET_CAIP2 = "ccd:4221332d34e1694168c2a0c0b3fd0f27"
+export const PASS_ASSET = "EURQ"
 export const PASS_AMOUNT = "20000"
 export const FACILITATOR_URL = "https://x402-facilitator.testnet.concordium.com"
 
@@ -36,9 +38,13 @@ export type EdgeSettings = {
   workers: WorkerRecord[]
   feePayer: string | null
   receipts: TdmReceipt[]
+  receiptsPath: string
   verifierUrl: string | null
   facilitatorUrl: string
   network: string
+  grpc: "ok" | "down" | "unknown"
+  passPublicJwk: JWK | null
+  passPrivateJwk: JWK | null
 }
 
 const samplePublisher = {
@@ -63,6 +69,9 @@ export type LoadSettingsOptions = {
   domainMode?: DomainMode
   feePayer?: string | null
   verifierUrl?: string | null
+  grpc?: EdgeSettings["grpc"]
+  passPublicJwk?: JWK | null
+  passPrivateJwk?: JWK | null
 }
 
 function readJson<T>(file: string): T {
@@ -74,7 +83,7 @@ function isRecord(value: unknown): value is Record<string, unknown> {
 }
 
 export function readDomainMode(override?: DomainMode): DomainMode {
-  const mode = override ?? process.env.DOMAIN_VERIFIER ?? process.env.DOMAIN_MODE ?? "dns_well_known"
+  const mode = (override ?? process.env.DOMAIN_VERIFIER ?? process.env.DOMAIN_MODE ?? "dns_well_known").trim() || "dns_well_known"
   if (mode !== "dns_well_known" && mode !== "concordium_vcdc") {
     throw new Error(`Unknown domain verifier ${mode}.`)
   }
@@ -110,7 +119,7 @@ function loadReceipts(file: string): TdmReceipt[] {
 
 export function loadSettings(options: LoadSettingsOptions = {}): EdgeSettings {
   const verifier = createDomainVerifier(readDomainMode(options.domainMode))
-  const fleetPath = options.fleetStatePath ?? process.env.FLEET_STATE ?? path.resolve(edgeDir, "../fleet-state.json")
+  const fleetPath = options.fleetStatePath ?? (process.env.FLEET_STATE?.trim() || path.resolve(edgeDir, "../fleet-state.json"))
   const fleetExists = existsSync(fleetPath)
   const fleet = fleetExists ? readJson<FleetFile>(fleetPath) : null
   const card = readJson<{ did?: string; agentId?: string }>(path.join(contentDir, "publisher-agent-card.json"))
@@ -142,7 +151,7 @@ export function loadSettings(options: LoadSettingsOptions = {}): EdgeSettings {
       ? fleet.feePayer ?? null
       : process.env.FEE_PAYER || null
 
-  const receiptsPath = options.receiptsPath ?? process.env.AUDIT_RECEIPTS ?? path.resolve(edgeDir, "../audit-receipts.jsonl")
+  const receiptsPath = options.receiptsPath ?? (process.env.AUDIT_RECEIPTS?.trim() || path.resolve(edgeDir, "../audit-receipts.jsonl"))
 
   return {
     contentDir,
@@ -154,8 +163,12 @@ export function loadSettings(options: LoadSettingsOptions = {}): EdgeSettings {
     workers: readWorkers(fleet?.workers),
     feePayer,
     receipts: options.receipts ?? loadReceipts(receiptsPath),
-    verifierUrl: options.verifierUrl !== undefined ? options.verifierUrl : process.env.VERIFIER_URL || null,
+    receiptsPath,
+    verifierUrl: options.verifierUrl !== undefined ? options.verifierUrl : process.env.VERIFIER_URL?.trim() || null,
     facilitatorUrl: process.env.FACILITATOR_URL || FACILITATOR_URL,
     network: TESTNET_CAIP2,
+    grpc: options.grpc ?? "unknown",
+    passPublicJwk: options.passPublicJwk ?? null,
+    passPrivateJwk: options.passPrivateJwk ?? null,
   }
 }
