@@ -8,6 +8,7 @@
     "preview": "vite preview",
     "typecheck": "tsc --noEmit && tsc --noEmit -p tsconfig.node.json",
     "edge": "tsx edge/server.ts",
+    "meridian": "tsx meridian/server.ts",
     "verifier": "tsx verifier/server.ts",
     "crawl": "tsx crawler/fetch.ts",
     "fleet:setup": "tsx fleet/setup-fleet.ts",

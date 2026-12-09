@@ -11,5 +11,5 @@
     "allowSyntheticDefaultImports": true,
     "types": ["node"]
   },
-  "include": ["vite.config.ts", "web/dev", "edge", "fleet", "shared", "verifier", "crawler"]
+  "include": ["vite.config.ts", "web/dev", "edge", "meridian", "fleet", "shared", "verifier", "crawler"]
 }

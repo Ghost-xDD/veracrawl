@@ -1,0 +1,236 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Enterprise RAG Unit Economics &amp; Corpus Licensing Benchmarks, Q4 2026 — Meridian Dispatch</title>
+  <meta name="description" content="Survey of 38 European enterprise RAG deployments in Q4 2026: €1.84 median cost per 1,000 grounded queries, 7.1% corpus licensing share, and metered HTTP 402 vs. €45,000 bilateral floors.">
+  <style>
+    :root {
+      --paper: #faf8f4;
+      --surface: #ffffff;
+      --ink: #16171a;
+      --body: #26282d;
+      --muted: #61656e;
+      --rule: #e2ddd3;
+      --rule-strong: #16171a;
+      --accent: #8b1e24;
+      --serif: "Iowan Old Style", "Palatino Linotype", Palatino, Charter, Georgia, serif;
+      --sans: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+      --mono: "SF Mono", ui-monospace, Menlo, Consolas, monospace;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      background: var(--paper); color: var(--body); font-family: var(--serif);
+      font-size: 18px; line-height: 1.72; -webkit-font-smoothing: antialiased;
+      border-top: 3px solid var(--accent);
+    }
+    a { color: inherit; text-decoration-color: var(--accent); text-underline-offset: 3px; }
+    a:hover { color: var(--accent); }
+    .container { max-width: 1060px; margin: 0 auto; padding: 0 24px; }
+    .topbar {
+      display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 8px;
+      padding: 10px 0; border-bottom: 1px solid var(--rule);
+      font-family: var(--sans); font-size: 12px; color: var(--muted); letter-spacing: 0.02em;
+    }
+    .masthead { padding: 26px 0 18px; border-bottom: 2px solid var(--rule-strong); }
+    .masthead-row { display: flex; justify-content: space-between; align-items: baseline; flex-wrap: wrap; gap: 16px; }
+    .brand { text-decoration: none; color: var(--ink); }
+    .brand:hover { color: var(--ink); }
+    .brand-title { font-family: var(--serif); font-size: 34px; font-weight: 700; letter-spacing: -0.02em; line-height: 1.05; }
+    .brand-sub { font-family: var(--sans); font-size: 13px; color: var(--muted); margin-top: 4px; }
+    .imprint { font-family: var(--sans); font-size: 12px; color: var(--muted); text-transform: uppercase; letter-spacing: 0.07em; }
+    .nav {
+      display: flex; flex-wrap: wrap; gap: 6px 24px; padding: 12px 0;
+      border-bottom: 1px solid var(--rule); font-family: var(--sans); font-size: 13px; font-weight: 500;
+    }
+    .nav a { text-decoration: none; color: var(--muted); padding: 3px 0; border-bottom: 2px solid transparent; }
+    .nav a:hover, .nav a.active { color: var(--ink); border-bottom-color: var(--accent); }
+    .article-wrap { max-width: 760px; margin: 44px auto 64px; }
+    .kicker {
+      font-family: var(--sans); font-size: 12px; font-weight: 700; text-transform: uppercase;
+      letter-spacing: 0.09em; color: var(--accent); margin-bottom: 12px;
+    }
+    h1 {
+      font-family: var(--serif); font-size: clamp(30px, 4.2vw, 42px); line-height: 1.16;
+      color: var(--ink); font-weight: 700; letter-spacing: -0.015em; margin-bottom: 16px;
+    }
+    .dek { font-size: 20px; line-height: 1.5; color: var(--muted); margin-bottom: 22px; font-style: italic; }
+    .byline {
+      display: flex; justify-content: space-between; flex-wrap: wrap; gap: 8px;
+      padding: 14px 0; border-top: 1px solid var(--rule); border-bottom: 1px solid var(--rule);
+      font-family: var(--sans); font-size: 13px; color: var(--muted); margin-bottom: 30px;
+    }
+    .byline strong { color: var(--ink); font-weight: 600; }
+    .takeaways {
+      background: var(--surface); border: 1px solid var(--rule); border-left: 3px solid var(--accent);
+      padding: 20px 24px; margin-bottom: 32px; font-family: var(--sans); font-size: 14.5px; line-height: 1.58;
+    }
+    .takeaways-title {
+      font-size: 11.5px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.08em;
+      color: var(--accent); margin-bottom: 10px;
+    }
+    .takeaways ul { padding-left: 18px; }
+    .takeaways li + li { margin-top: 7px; }
+    article p { margin-bottom: 20px; }
+    article h2 {
+      font-family: var(--serif); font-size: 25px; line-height: 1.28; color: var(--ink);
+      margin: 36px 0 14px; font-weight: 700;
+    }
+    .table-card {
+      background: var(--surface); border: 1px solid var(--rule); margin: 30px 0;
+      padding: 20px 22px; overflow-x: auto;
+    }
+    .table-caption { font-family: var(--sans); font-size: 13px; font-weight: 700; color: var(--ink); margin-bottom: 4px; }
+    .table-sub { font-family: var(--sans); font-size: 12px; color: var(--muted); margin-bottom: 14px; }
+    table { width: 100%; border-collapse: collapse; font-family: var(--sans); font-size: 13.5px; font-variant-numeric: tabular-nums; }
+    th {
+      text-align: left; font-size: 11px; text-transform: uppercase; letter-spacing: 0.06em;
+      color: var(--muted); padding: 9px 10px; border-bottom: 1.5px solid var(--ink); white-space: nowrap;
+    }
+    td { padding: 10px 10px; border-bottom: 1px solid var(--rule); color: var(--body); }
+    th.num, td.num { text-align: right; font-family: var(--mono); font-size: 12.5px; }
+    tr.summary td { border-top: 1.5px solid var(--ink); border-bottom: none; font-weight: 700; color: var(--ink); background: var(--paper); }
+    .table-note { font-family: var(--sans); font-size: 11.5px; color: var(--muted); margin-top: 12px; line-height: 1.5; }
+    .pager {
+      display: grid; grid-template-columns: 1fr 1fr; gap: 16px; margin-top: 44px;
+      padding-top: 24px; border-top: 1px solid var(--rule); font-family: var(--sans);
+    }
+    @media (max-width: 640px) { .pager { grid-template-columns: 1fr; } }
+    .pager a { display: block; background: var(--surface); border: 1px solid var(--rule); padding: 16px 18px; text-decoration: none; }
+    .pager a:hover { border-color: var(--accent); }
+    .pager small { display: block; font-size: 11px; text-transform: uppercase; letter-spacing: 0.07em; color: var(--muted); margin-bottom: 4px; }
+    .pager span { font-size: 14.5px; font-weight: 600; color: var(--ink); }
+    footer {
+      border-top: 1px solid var(--rule); padding: 28px 0 48px;
+      font-family: var(--sans); font-size: 12.5px; color: var(--muted); line-height: 1.6;
+    }
+    .footer-grid { display: flex; justify-content: space-between; flex-wrap: wrap; gap: 16px; }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <div class="topbar">
+      <span>Issue No. 48 · Q4 2026 European Infrastructure Benchmark</span>
+      <span>Brussels · Frankfurt · Stockholm · ISSN 2984-6120</span>
+    </div>
+    <header class="masthead">
+      <div class="masthead-row">
+        <a class="brand" href="../index.html">
+          <div class="brand-title">Meridian Dispatch</div>
+          <div class="brand-sub">Independent European Cloud, Compute &amp; AI Market Intelligence</div>
+        </a>
+        <div class="imprint">A Northline Archive Publication</div>
+      </div>
+    </header>
+    <nav class="nav" aria-label="Publication sections">
+      <a href="../index.html">Dispatches</a>
+      <a href="./2026-ai-report.html">Q4 Margin Report</a>
+      <a class="active" href="./rag-terms.html">RAG Economics</a>
+      <a href="./corpus-notes.html">Facility Audit</a>
+      <a href="./citation-rules.html">Citation Policy</a>
+      <a href="../datasets/concordance.html">Concordance Dataset</a>
+    </nav>
+
+    <main class="article-wrap">
+      <article>
+        <div class="kicker">Unit Economics &amp; Licensing</div>
+        <h1>Enterprise RAG Unit Economics &amp; Corpus Licensing Benchmarks, Q4 2026</h1>
+        <p class="dek">Our Q4 survey of 38 production European RAG deployments places median delivery cost at €1.84 per 1,000 grounded queries—with metered edge licensing eliminating the €45,000 bilateral publisher minimums blocking mid-market AI teams.</p>
+        <div class="byline">
+          <span>By <strong>Henrik Solberg</strong> · Enterprise Software &amp; Licensing Analyst, Oslo</span>
+          <span>December 2, 2026 · 5 min read</span>
+        </div>
+
+        <aside class="takeaways" aria-label="Key RAG unit economics">
+          <div class="takeaways-title">Q4 2026 RAG Cost Benchmarks (n = 38 Deployments)</div>
+          <ul>
+            <li><strong>€1.84 median all-in COGS</strong> per 1,000 grounded enterprise RAG queries across banking, legal, clinical, and industrial procurement workloads.</li>
+            <li><strong>7.1% corpus licensing share (€0.13 / 1,000 queries):</strong> Metered publisher retrieval rights cost less than vector reranking (€0.31) and compliance logging (€0.28).</li>
+            <li><strong>94.2% entry-cost reduction vs. bilateral contracts:</strong> Traditional trade-publisher annual minimums average <strong>€45,000 per domain</strong> (€630,000/yr across a 14-publisher specialist corpus), whereas metered <code>0.02 EURQ</code> / 100-fetch passes convert fixed legal overhead into sub-cent marginal COGS.</li>
+          </ul>
+        </aside>
+
+        <p>As documented in our <a href="./2026-ai-report.html">Q4 Sovereign Margin Report</a>, European cloud operators with high regulated RAG share—led by AlpenGrid AG (68% RAG mix, 1.4% annual churn) and RheinCloud Sovereign GmbH (54% RAG mix)—enjoy structurally stickier revenue than raw pretraining clusters. To understand buyer-side economics, Meridian surveyed <strong>38 European enterprise AI deployments</strong> running in production during Q4 2026.</p>
+
+        <div class="table-card">
+          <div class="table-caption">Table 1 · Cost Breakdown per 1,000 Grounded Enterprise RAG Queries (Q4 2026)</div>
+          <div class="table-sub">Median production COGS across n = 38 European enterprise deployments (average 3.2 external publisher fetches per uncached query).</div>
+          <table>
+            <thead>
+              <tr>
+                <th>Cost Component</th>
+                <th class="num">EUR / 1,000 Queries</th>
+                <th class="num">Share of COGS</th>
+                <th>Primary Cost Driver</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td><strong>Inference Compute (Prefill + Decode)</strong></td>
+                <td class="num">1.12</td>
+                <td class="num">60.9%</td>
+                <td>70B–120B sovereign enclave token throughput</td>
+              </tr>
+              <tr>
+                <td><strong>Vector Indexing &amp; Cross-Encoder Rerank</strong></td>
+                <td class="num">0.31</td>
+                <td class="num">16.8%</td>
+                <td>Hybrid dense/BM25 retrieval + reranker latency</td>
+              </tr>
+              <tr>
+                <td><strong>Audit Logging, Guardrails &amp; Receipt Storage</strong></td>
+                <td class="num">0.28</td>
+                <td class="num">15.2%</td>
+                <td>EU AI Act Art. 53 &amp; DORA immutable provenance retention</td>
+              </tr>
+              <tr>
+                <td><strong>Metered External Corpus &amp; TDM Licensing</strong></td>
+                <td class="num">0.13</td>
+                <td class="num">7.1%</td>
+                <td>W3C TDM / HTTP 402 edge passes (€0.0002 per licensed fetch)</td>
+              </tr>
+              <tr class="summary">
+                <td>Total Median Production COGS</td>
+                <td class="num">1.84</td>
+                <td class="num">100.0%</td>
+                <td>All-in grounded answer delivery</td>
+              </tr>
+            </tbody>
+          </table>
+          <div class="table-note">Source: Meridian Q4 2026 Enterprise RAG Buyer Survey (n = 38 deployments across DACH, Nordics, France, and Benelux).</div>
+        </div>
+
+        <h2>Why Card Rails Failed Micro-Licensing—and Why Batch Passes Work</h2>
+        <p>Before Q4 2026, specialist European publishers faced an impossible pricing gap. Bilateral enterprise data deals required a median annual floor of <strong>€45,000 per publisher</strong> to cover legal negotiation and invoicing. An AI application grounding answers across 14 trade journals faced <strong>€630,000 in annual fixed commitments</strong> before serving its first customer—pushing builders toward unauthorized scraping and triggering CFAA and EU DSM Directive Article 4(3) litigation.</p>
+
+        <p>Conversely, settling single article fetches over traditional card rails incurs €0.25–€0.85 in fixed acquiring fees, destroying unit economics on a €0.0002 retrieval event. Issuing a short-lived cryptographic edge pass—priced on Meridian's archive at <strong>0.02 EURQ for 100 signed requests over 15 minutes</strong>—amortizes on-chain settlement across an entire retrieval burst while keeping cached edge verification under 2 milliseconds.</p>
+
+        <div class="pager">
+          <a href="./2026-ai-report.html">
+            <small>← Previous Dispatch</small>
+            <span>Q4 2026 European Sovereign AI &amp; Cloud Margin Report</span>
+          </a>
+          <a href="./corpus-notes.html">
+            <small>Next Dispatch →</small>
+            <span>Q4 2026 Field Audit &amp; Facility Methodology Notes</span>
+          </a>
+        </div>
+      </article>
+    </main>
+
+    <footer>
+      <div class="footer-grid">
+        <div>
+          <strong>Meridian Dispatch</strong> · Published by Northline Archive (Brussels &amp; Frankfurt).<br>
+          Human readers may browse dispatches directly. Automated text and data mining (TDM) is reserved under EU DSM Directive Art. 4(3).
+        </div>
+        <div>
+          Machine-readable license: <code>/.well-known/tdmrep.json</code> · <code>0.02 EURQ</code> / 100-request CrawlPass.<br>
+          Statutory DSM Art. 3 academic access cleared via Concordium Web3 ID zero-knowledge proof.
+        </div>
+      </div>
+    </footer>
+  </div>
+</body>
+</html>

@@ -1,0 +1,301 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Q4 2026 European Sovereign AI &amp; Cloud Margin Report — Meridian Dispatch</title>
+  <meta name="description" content="Audited Q4 2026 revenue, gross margins, power costs, and enterprise churn across six European sovereign AI cloud operators totaling €253.0M in quarterly revenue.">
+  <style>
+    :root {
+      --paper: #faf8f4;
+      --surface: #ffffff;
+      --ink: #16171a;
+      --body: #26282d;
+      --muted: #61656e;
+      --rule: #e2ddd3;
+      --rule-strong: #16171a;
+      --accent: #8b1e24;
+      --accent-soft: #f6ecec;
+      --serif: "Iowan Old Style", "Palatino Linotype", Palatino, Charter, Georgia, serif;
+      --sans: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+      --mono: "SF Mono", ui-monospace, Menlo, Consolas, monospace;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      background: var(--paper);
+      color: var(--body);
+      font-family: var(--serif);
+      font-size: 18px;
+      line-height: 1.72;
+      -webkit-font-smoothing: antialiased;
+      border-top: 3px solid var(--accent);
+    }
+    a { color: inherit; text-decoration-color: var(--accent); text-underline-offset: 3px; }
+    a:hover { color: var(--accent); }
+    .container { max-width: 1060px; margin: 0 auto; padding: 0 24px; }
+    .topbar {
+      display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 8px;
+      padding: 10px 0; border-bottom: 1px solid var(--rule);
+      font-family: var(--sans); font-size: 12px; color: var(--muted); letter-spacing: 0.02em;
+    }
+    .masthead { padding: 26px 0 18px; border-bottom: 2px solid var(--rule-strong); }
+    .masthead-row { display: flex; justify-content: space-between; align-items: baseline; flex-wrap: wrap; gap: 16px; }
+    .brand { text-decoration: none; color: var(--ink); }
+    .brand:hover { color: var(--ink); }
+    .brand-title { font-family: var(--serif); font-size: 34px; font-weight: 700; letter-spacing: -0.02em; line-height: 1.05; }
+    .brand-sub { font-family: var(--sans); font-size: 13px; color: var(--muted); margin-top: 4px; }
+    .imprint { font-family: var(--sans); font-size: 12px; color: var(--muted); text-transform: uppercase; letter-spacing: 0.07em; }
+    .nav {
+      display: flex; flex-wrap: wrap; gap: 6px 24px; padding: 12px 0;
+      border-bottom: 1px solid var(--rule); font-family: var(--sans); font-size: 13px; font-weight: 500;
+    }
+    .nav a { text-decoration: none; color: var(--muted); padding: 3px 0; border-bottom: 2px solid transparent; }
+    .nav a:hover, .nav a.active { color: var(--ink); border-bottom-color: var(--accent); }
+    .article-wrap { max-width: 760px; margin: 44px auto 64px; }
+    .kicker {
+      font-family: var(--sans); font-size: 12px; font-weight: 700; text-transform: uppercase;
+      letter-spacing: 0.09em; color: var(--accent); margin-bottom: 12px;
+    }
+    h1 {
+      font-family: var(--serif); font-size: clamp(30px, 4.2vw, 42px); line-height: 1.16;
+      color: var(--ink); font-weight: 700; letter-spacing: -0.015em; margin-bottom: 16px;
+    }
+    .dek { font-size: 20px; line-height: 1.5; color: var(--muted); margin-bottom: 22px; font-style: italic; }
+    .byline {
+      display: flex; justify-content: space-between; flex-wrap: wrap; gap: 8px;
+      padding: 14px 0; border-top: 1px solid var(--rule); border-bottom: 1px solid var(--rule);
+      font-family: var(--sans); font-size: 13px; color: var(--muted); margin-bottom: 30px;
+    }
+    .byline strong { color: var(--ink); font-weight: 600; }
+    .takeaways {
+      background: var(--surface); border: 1px solid var(--rule); border-left: 3px solid var(--accent);
+      padding: 20px 24px; margin-bottom: 32px; font-family: var(--sans); font-size: 14.5px; line-height: 1.58;
+    }
+    .takeaways-title {
+      font-size: 11.5px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.08em;
+      color: var(--accent); margin-bottom: 10px;
+    }
+    .takeaways ul { padding-left: 18px; }
+    .takeaways li + li { margin-top: 7px; }
+    article p { margin-bottom: 20px; }
+    article h2 {
+      font-family: var(--serif); font-size: 25px; line-height: 1.28; color: var(--ink);
+      margin: 36px 0 14px; font-weight: 700;
+    }
+    .table-card {
+      background: var(--surface); border: 1px solid var(--rule); margin: 30px -28px;
+      padding: 20px 22px; overflow-x: auto;
+    }
+    @media (max-width: 840px) { .table-card { margin: 28px 0; } }
+    .table-caption {
+      font-family: var(--sans); font-size: 13px; font-weight: 700; color: var(--ink);
+      margin-bottom: 4px;
+    }
+    .table-sub { font-family: var(--sans); font-size: 12px; color: var(--muted); margin-bottom: 14px; }
+    table { width: 100%; border-collapse: collapse; font-family: var(--sans); font-size: 13.5px; font-variant-numeric: tabular-nums; }
+    th {
+      text-align: left; font-size: 11px; text-transform: uppercase; letter-spacing: 0.06em;
+      color: var(--muted); padding: 9px 10px; border-bottom: 1.5px solid var(--ink); white-space: nowrap;
+    }
+    td { padding: 10px 10px; border-bottom: 1px solid var(--rule); color: var(--body); }
+    th.num, td.num { text-align: right; font-family: var(--mono); font-size: 12.5px; }
+    tr.summary td { border-top: 1.5px solid var(--ink); border-bottom: none; font-weight: 700; color: var(--ink); background: var(--paper); }
+    .table-note { font-family: var(--sans); font-size: 11.5px; color: var(--muted); margin-top: 12px; line-height: 1.5; }
+    blockquote {
+      border-left: 2px solid var(--ink); padding-left: 20px; margin: 28px 0;
+      font-style: italic; color: var(--ink); font-size: 19px;
+    }
+    .pager {
+      display: grid; grid-template-columns: 1fr 1fr; gap: 16px; margin-top: 44px;
+      padding-top: 24px; border-top: 1px solid var(--rule); font-family: var(--sans);
+    }
+    @media (max-width: 640px) { .pager { grid-template-columns: 1fr; } }
+    .pager a {
+      display: block; background: var(--surface); border: 1px solid var(--rule);
+      padding: 16px 18px; text-decoration: none;
+    }
+    .pager a:hover { border-color: var(--accent); }
+    .pager small { display: block; font-size: 11px; text-transform: uppercase; letter-spacing: 0.07em; color: var(--muted); margin-bottom: 4px; }
+    .pager span { font-size: 14.5px; font-weight: 600; color: var(--ink); }
+    footer {
+      border-top: 1px solid var(--rule); padding: 28px 0 48px;
+      font-family: var(--sans); font-size: 12.5px; color: var(--muted); line-height: 1.6;
+    }
+    .footer-grid { display: flex; justify-content: space-between; flex-wrap: wrap; gap: 16px; }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <div class="topbar">
+      <span>Issue No. 48 · Q4 2026 European Infrastructure Benchmark</span>
+      <span>Brussels · Frankfurt · Stockholm · ISSN 2984-6120</span>
+    </div>
+    <header class="masthead">
+      <div class="masthead-row">
+        <a class="brand" href="../index.html">
+          <div class="brand-title">Meridian Dispatch</div>
+          <div class="brand-sub">Independent European Cloud, Compute &amp; AI Market Intelligence</div>
+        </a>
+        <div class="imprint">A Northline Archive Publication</div>
+      </div>
+    </header>
+    <nav class="nav" aria-label="Publication sections">
+      <a href="../index.html">Dispatches</a>
+      <a class="active" href="./2026-ai-report.html">Q4 Margin Report</a>
+      <a href="./rag-terms.html">RAG Economics</a>
+      <a href="./corpus-notes.html">Facility Audit</a>
+      <a href="./citation-rules.html">Citation Policy</a>
+      <a href="../datasets/concordance.html">Concordance Dataset</a>
+    </nav>
+
+    <main class="article-wrap">
+      <article>
+        <div class="kicker">Q4 2026 Benchmark Report</div>
+        <h1>Q4 2026 European Sovereign AI &amp; Cloud Margin Report</h1>
+        <p class="dek">Across six audited regional operators totaling €253.0M in Q4 AI cloud revenue, gross margins diverged by 1,800 basis points as industrial power costs and regulated RAG workloads separated durable franchises from commodity GPU landlords.</p>
+        <div class="byline">
+          <span>By <strong>Clara Lindqvist</strong> · Senior Compute Economist, Stockholm</span>
+          <span>December 4, 2026 · 7 min read</span>
+        </div>
+
+        <aside class="takeaways" aria-label="Key Q4 2026 findings">
+          <div class="takeaways-title">Key Q4 2026 Panel Findings</div>
+          <ul>
+            <li><strong>€253.0M combined Q4 AI revenue</strong> across the six-operator panel (+34.6% YoY, +11.2% QoQ), generating <strong>€145.23M</strong> in audited gross profit for a revenue-weighted gross margin of <strong>57.4%</strong>.</li>
+            <li><strong>1,800 bps gross margin spread:</strong> Swiss financial-enclave specialist <strong>AlpenGrid AG (66.5%)</strong> and Nordic hydro operator <strong>Nordkapp Compute AB (64.2%)</strong> out-earned Dutch spot-heavy peer <strong>DeltaPoort Infra BV (48.5%)</strong> and Frankfurt leader <strong>RheinCloud Sovereign GmbH (51.8%)</strong>.</li>
+            <li><strong>Power-cost divergence of €52.80/MWh:</strong> Blended industrial electricity ranged from <strong>€31.40/MWh</strong> in Luleå to <strong>€84.20/MWh</strong> in Frankfurt, where November grid-curtailment balancing charges shaved an additional 210 bps off RheinCloud's Q4 margin.</li>
+            <li><strong>Regulated RAG cuts churn:</strong> Median annual net churn across the panel settled at <strong>2.75%</strong>; operators deriving over 45% of revenue from enterprise RAG and compliant inference averaged <strong>2.6% churn</strong> versus <strong>4.9%</strong> at spot-training-heavy DeltaPoort.</li>
+          </ul>
+        </aside>
+
+        <p>European sovereign compute entered Q4 2026 with a structural split that headline capacity announcements obscure. Demand for H200 and early-stepping B200 clusters remained firm—unweighted cluster utilization across Meridian's six-facility benchmark panel averaged <strong>82.2%</strong>—yet unit profitability no longer tracks raw megawatts deployed. Instead, fourth-quarter results demonstrate that sovereign cloud margins are governed by two variables: delivered baseload power below €50/MWh and the share of capacity locked into multi-year, compliance-grade Retrieval-Augmented Generation (RAG) enclaves.</p>
+
+        <p>Total fourth-quarter sovereign AI revenue across our six audited operators reached <strong>€253.0 million</strong>, up 11.2% sequentially from €227.5 million in Q3 2026 and 34.6% year-over-year. Revenue-weighted gross margin held at <strong>57.4%</strong> (€145.23 million gross profit), masking an 18.0 percentage-point spread between the highest- and lowest-margin balance sheets in Europe.</p>
+
+        <div class="table-card">
+          <div class="table-caption">Table 1 · Meridian Q4 2026 European Sovereign AI Operator Benchmark</div>
+          <div class="table-sub">Audited Q4 2026 close (Oct–Dec 2026 run-rate). Figures in EUR; full machine-readable fields in the <a href="../datasets/concordance.html">Concordance Dataset</a>.</div>
+          <table>
+            <thead>
+              <tr>
+                <th>Operator (Facility)</th>
+                <th class="num">Q4 Rev (€M)</th>
+                <th class="num">Gross Margin</th>
+                <th class="num">Utilization</th>
+                <th class="num">Power (€/MWh)</th>
+                <th class="num">RAG Share</th>
+                <th class="num">Annual Churn</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td><strong>RheinCloud Sovereign GmbH</strong> (DE-FRA-04)</td>
+                <td class="num">63.2</td>
+                <td class="num">51.8%</td>
+                <td class="num">81.5%</td>
+                <td class="num">84.20</td>
+                <td class="num">54%</td>
+                <td class="num">3.8%</td>
+              </tr>
+              <tr>
+                <td><strong>Massif Systems SAS</strong> (FR-GRE-01)</td>
+                <td class="num">54.9</td>
+                <td class="num">59.7%</td>
+                <td class="num">84.9%</td>
+                <td class="num">46.80</td>
+                <td class="num">47%</td>
+                <td class="num">2.6%</td>
+              </tr>
+              <tr>
+                <td><strong>Nordkapp Compute AB</strong> (SE-LUL-02)</td>
+                <td class="num">48.6</td>
+                <td class="num">64.2%</td>
+                <td class="num">88.4%</td>
+                <td class="num">31.40</td>
+                <td class="num">41%</td>
+                <td class="num">2.1%</td>
+              </tr>
+              <tr>
+                <td><strong>DeltaPoort Infra BV</strong> (NL-EEM-03)</td>
+                <td class="num">37.4</td>
+                <td class="num">48.5%</td>
+                <td class="num">76.2%</td>
+                <td class="num">78.90</td>
+                <td class="num">36%</td>
+                <td class="num">4.9%</td>
+              </tr>
+              <tr>
+                <td><strong>AlpenGrid AG</strong> (CH-ZUG-01)</td>
+                <td class="num">29.8</td>
+                <td class="num">66.5%</td>
+                <td class="num">79.0%</td>
+                <td class="num">58.10</td>
+                <td class="num">68%</td>
+                <td class="num">1.4%</td>
+              </tr>
+              <tr>
+                <td><strong>BalticCore OÜ</strong> (EE-TAL-02)</td>
+                <td class="num">19.1</td>
+                <td class="num">55.3%</td>
+                <td class="num">83.1%</td>
+                <td class="num">52.60</td>
+                <td class="num">44%</td>
+                <td class="num">2.9%</td>
+              </tr>
+              <tr class="summary">
+                <td>Panel Total / Benchmark (n = 6)</td>
+                <td class="num">253.0</td>
+                <td class="num">57.4%</td>
+                <td class="num">82.2%</td>
+                <td class="num">58.67</td>
+                <td class="num">48%</td>
+                <td class="num">2.75%</td>
+              </tr>
+            </tbody>
+          </table>
+          <div class="table-note">Note: Panel Gross Margin (57.4%) is revenue-weighted (€145.23M / €253.0M). Utilization (82.2%) and Power (€58.67/MWh) are unweighted facility means; Annual Churn (2.75%) is the six-operator median. RheinCloud, DeltaPoort, and BalticCore depreciate accelerators over 48 months; Massif, Nordkapp, and AlpenGrid use 60 months (see <a href="./corpus-notes.html">Facility Audit</a>).</div>
+        </div>
+
+        <h2>1. The Frankfurt Power Squeeze vs. Nordic &amp; Nuclear Baseload</h2>
+        <p>By top-line volume, <strong>RheinCloud Sovereign GmbH</strong> remains the largest regional provider in our coverage universe at <strong>€63.2 million</strong> in Q4 revenue, anchored by low-latency proximity to German financial and industrial tenants. Yet RheinCloud posted a <strong>51.8%</strong> reported gross margin—1,240 basis points behind <strong>Nordkapp Compute AB (64.2%)</strong> in Luleå and 790 basis points behind <strong>Massif Systems SAS (59.7%)</strong> in Grenoble.</p>
+
+        <p>Two factors explain the gap. First, RheinCloud paid a blended <strong>€84.20/MWh</strong> for power in Q4—more than 2.68 times Nordkapp's hydro-locked <strong>€31.40/MWh</strong> and 80% above Massif's nuclear PPA rate of <strong>€46.80/MWh</strong>. Second, as detailed in our <a href="./corpus-notes.html">Q4 Facility Audit</a>, November wind lulls triggered Hessen industrial grid-curtailment balancing charges that deducted 210 basis points from RheinCloud's quarterly gross margin, whereas Nordkapp gained 180 basis points from municipal district-heating waste-heat recovery credits.</p>
+
+        <blockquote>"Below €48/MWh, sovereign operators can price training clusters competitively while banking 60%+ gross margins. Above €78/MWh, every unhedged spot-training rack becomes a low-margin depreciation treadmill."</blockquote>
+
+        <h2>2. Why Regulated Enterprise RAG Outperforms Spot Training</h2>
+        <p>The standout margin leader in Q4 was not the cheapest power buyer, however, but <strong>AlpenGrid AG</strong> in Zug, which delivered a <strong>66.5%</strong> gross margin on <strong>€29.8 million</strong> in revenue despite moderate <strong>79.0%</strong> cluster utilization and <strong>€58.10/MWh</strong> electricity. AlpenGrid derives <strong>68%</strong> of its compute revenue from FINMA- and DORA-compliant enterprise RAG and inference enclaves—commanding a 29% hourly price premium over bare-metal pretraining reservations and posting the lowest annual tenant churn in Europe at <strong>1.4%</strong>.</p>
+
+        <p>At the opposite pole, <strong>DeltaPoort Infra BV</strong> in Eemshaven relied on short-duration pretraining bursts for 64% of Q4 revenue (only <strong>36%</strong> RAG/inference share). Combined with <strong>€78.90/MWh</strong> power costs and 48-month GPU amortization, DeltaPoort recorded the panel's lowest gross margin (<strong>48.5%</strong>), lowest utilization (<strong>76.2%</strong>), and highest annual churn (<strong>4.9%</strong>).</p>
+
+        <h2>3. Q1 2027 Outlook: Provenance-Ready Inference</h2>
+        <p>Across enterprise procurement interviews conducted in November and December 2026, buyers shifting budgets into production RAG highlighted EU AI Act Article 53 provenance requirements as their primary deployment bottleneck. As analyzed in our companion dispatch on <a href="./rag-terms.html">Enterprise RAG Unit Economics</a>, metered per-crawl corpus licensing represents just <strong>7.1%</strong> (€0.13 per 1,000 queries) of total RAG delivery cost—yet eliminates the bilateral licensing delays stalling sovereign enterprise rollouts heading into 2027.</p>
+
+        <div class="pager">
+          <a href="../index.html">
+            <small>← Issue Index</small>
+            <span>All Q4 2026 Dispatches</span>
+          </a>
+          <a href="./rag-terms.html">
+            <small>Next Dispatch →</small>
+            <span>Enterprise RAG Unit Economics &amp; Licensing Benchmarks</span>
+          </a>
+        </div>
+      </article>
+    </main>
+
+    <footer>
+      <div class="footer-grid">
+        <div>
+          <strong>Meridian Dispatch</strong> · Published by Northline Archive (Brussels &amp; Frankfurt).<br>
+          Human readers may browse dispatches directly. Automated text and data mining (TDM) is reserved under EU DSM Directive Art. 4(3).
+        </div>
+        <div>
+          Machine-readable license: <code>/.well-known/tdmrep.json</code> · <code>0.02 EURQ</code> / 100-request CrawlPass.<br>
+          Statutory DSM Art. 3 academic access cleared via Concordium Web3 ID zero-knowledge proof.
+        </div>
+      </div>
+    </footer>
+  </div>
+</body>
+</html>

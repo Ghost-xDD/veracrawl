@@ -1,0 +1,289 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Meridian Dispatch — Independent European Cloud, Compute &amp; AI Market Intelligence</title>
+  <meta name="description" content="Quarterly audited financial benchmarks, energy economics, and enterprise RAG unit-cost research across European sovereign AI cloud infrastructure.">
+  <style>
+    :root {
+      --paper: #faf8f4;
+      --surface: #ffffff;
+      --ink: #16171a;
+      --body: #26282d;
+      --muted: #61656e;
+      --rule: #e2ddd3;
+      --rule-strong: #16171a;
+      --accent: #8b1e24;
+      --serif: "Iowan Old Style", "Palatino Linotype", Palatino, Charter, Georgia, serif;
+      --sans: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+      --mono: "SF Mono", ui-monospace, Menlo, Consolas, monospace;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      background: var(--paper); color: var(--body); font-family: var(--serif);
+      font-size: 17.5px; line-height: 1.66; -webkit-font-smoothing: antialiased;
+      border-top: 3px solid var(--accent);
+    }
+    a { color: inherit; text-decoration-color: var(--accent); text-underline-offset: 3px; }
+    a:hover { color: var(--accent); }
+    .container { max-width: 1060px; margin: 0 auto; padding: 0 24px; }
+    .topbar {
+      display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 8px;
+      padding: 10px 0; border-bottom: 1px solid var(--rule);
+      font-family: var(--sans); font-size: 12px; color: var(--muted); letter-spacing: 0.02em;
+    }
+    .masthead { padding: 28px 0 20px; border-bottom: 2px solid var(--rule-strong); }
+    .masthead-row { display: flex; justify-content: space-between; align-items: baseline; flex-wrap: wrap; gap: 16px; }
+    .brand { text-decoration: none; color: var(--ink); }
+    .brand:hover { color: var(--ink); }
+    .brand-title { font-family: var(--serif); font-size: clamp(34px, 4.5vw, 44px); font-weight: 700; letter-spacing: -0.02em; line-height: 1.04; }
+    .brand-sub { font-family: var(--sans); font-size: 13.5px; color: var(--muted); margin-top: 5px; }
+    .imprint { font-family: var(--sans); font-size: 12px; color: var(--muted); text-transform: uppercase; letter-spacing: 0.07em; }
+    .nav {
+      display: flex; flex-wrap: wrap; gap: 6px 24px; padding: 12px 0;
+      border-bottom: 1px solid var(--rule); font-family: var(--sans); font-size: 13px; font-weight: 500;
+    }
+    .nav a { text-decoration: none; color: var(--muted); padding: 3px 0; border-bottom: 2px solid transparent; }
+    .nav a:hover, .nav a.active { color: var(--ink); border-bottom-color: var(--accent); }
+
+    .layout {
+      display: grid; grid-template-columns: 1.85fr 1fr; gap: 44px;
+      padding: 38px 0 60px; align-items: start;
+    }
+    @media (max-width: 880px) { .layout { grid-template-columns: 1fr; gap: 36px; } }
+
+    .kicker {
+      font-family: var(--sans); font-size: 11.5px; font-weight: 700; text-transform: uppercase;
+      letter-spacing: 0.09em; color: var(--accent); margin-bottom: 10px;
+    }
+    .lead { padding-bottom: 34px; border-bottom: 1px solid var(--rule); }
+    .lead h1 {
+      font-family: var(--serif); font-size: clamp(28px, 3.6vw, 38px); line-height: 1.16;
+      color: var(--ink); font-weight: 700; letter-spacing: -0.015em; margin-bottom: 14px;
+    }
+    .lead h1 a { text-decoration: none; }
+    .lead h1 a:hover { color: var(--accent); }
+    .lead-dek { font-size: 19px; line-height: 1.52; color: var(--muted); font-style: italic; margin-bottom: 16px; }
+    .meta { font-family: var(--sans); font-size: 12.5px; color: var(--muted); margin-bottom: 20px; }
+    .meta strong { color: var(--ink); font-weight: 600; }
+
+    .metrics {
+      display: grid; grid-template-columns: repeat(4, 1fr); gap: 1px;
+      background: var(--rule); border: 1px solid var(--rule); margin: 22px 0 24px;
+    }
+    @media (max-width: 600px) { .metrics { grid-template-columns: repeat(2, 1fr); } }
+    .metric { background: var(--surface); padding: 14px 14px; font-family: var(--sans); }
+    .metric span { display: block; font-size: 10.5px; text-transform: uppercase; letter-spacing: 0.06em; color: var(--muted); }
+    .metric strong { display: block; font-family: var(--mono); font-size: 19px; color: var(--ink); margin: 4px 0 2px; font-weight: 700; }
+    .metric em { font-style: normal; font-size: 11.5px; color: var(--muted); }
+
+    .lead p { margin-bottom: 16px; }
+    .read-more {
+      display: inline-block; font-family: var(--sans); font-size: 13.5px; font-weight: 600;
+      color: var(--accent); text-decoration: none; margin-top: 4px;
+    }
+    .read-more:hover { text-decoration: underline; }
+
+    .section-label {
+      font-family: var(--sans); font-size: 11.5px; font-weight: 700; text-transform: uppercase;
+      letter-spacing: 0.09em; color: var(--muted); margin: 28px 0 6px;
+    }
+    .feed-item { padding: 24px 0; border-bottom: 1px solid var(--rule); }
+    .feed-item:last-child { border-bottom: none; }
+    .feed-item h2 { font-size: 22px; line-height: 1.26; color: var(--ink); margin-bottom: 8px; font-weight: 700; }
+    .feed-item h2 a { text-decoration: none; }
+    .feed-item h2 a:hover { color: var(--accent); }
+    .feed-item p { font-size: 16px; line-height: 1.6; color: var(--body); margin-bottom: 10px; }
+
+    .rail { display: flex; flex-direction: column; gap: 24px; }
+    .card {
+      background: var(--surface); border: 1px solid var(--rule); padding: 20px 22px;
+      font-family: var(--sans); font-size: 13.5px; line-height: 1.58;
+    }
+    .card-title {
+      font-size: 11.5px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.08em;
+      color: var(--ink); padding-bottom: 10px; margin-bottom: 12px; border-bottom: 1.5px solid var(--ink);
+    }
+    .mini-table { width: 100%; border-collapse: collapse; font-size: 12.5px; font-variant-numeric: tabular-nums; margin-bottom: 12px; }
+    .mini-table th {
+      text-align: left; font-size: 10.5px; text-transform: uppercase; letter-spacing: 0.05em;
+      color: var(--muted); padding: 6px 4px; border-bottom: 1px solid var(--rule);
+    }
+    .mini-table td { padding: 7px 4px; border-bottom: 1px solid var(--rule); color: var(--body); }
+    .mini-table th.num, .mini-table td.num { text-align: right; font-family: var(--mono); }
+    .kv { display: flex; justify-content: space-between; gap: 10px; padding: 6px 0; border-bottom: 1px solid var(--rule); font-size: 12.5px; }
+    .kv:last-of-type { border-bottom: none; }
+    .kv span { color: var(--muted); }
+    .kv code { font-family: var(--mono); font-size: 11.5px; color: var(--ink); }
+
+    footer {
+      border-top: 1px solid var(--rule); padding: 28px 0 48px;
+      font-family: var(--sans); font-size: 12.5px; color: var(--muted); line-height: 1.6;
+    }
+    .footer-grid { display: flex; justify-content: space-between; flex-wrap: wrap; gap: 16px; }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <div class="topbar">
+      <span>Thursday, December 4, 2026 · Issue No. 48 (Q4 Benchmark Edition)</span>
+      <span>Brussels · Frankfurt · Stockholm · ISSN 2984-6120</span>
+    </div>
+    <header class="masthead">
+      <div class="masthead-row">
+        <a class="brand" href="./index.html">
+          <div class="brand-title">Meridian Dispatch</div>
+          <div class="brand-sub">Independent European Cloud, Compute &amp; AI Market Intelligence</div>
+        </a>
+        <div class="imprint">A Northline Archive Publication</div>
+      </div>
+    </header>
+    <nav class="nav" aria-label="Publication sections">
+      <a class="active" href="./index.html">Dispatches</a>
+      <a href="./articles/2026-ai-report.html">Q4 Margin Report</a>
+      <a href="./articles/rag-terms.html">RAG Economics</a>
+      <a href="./articles/corpus-notes.html">Facility Audit</a>
+      <a href="./articles/citation-rules.html">Citation Policy</a>
+      <a href="./datasets/concordance.html">Concordance Dataset</a>
+    </nav>
+
+    <div class="layout">
+      <main>
+        <section class="lead">
+          <div class="kicker">Lead Cover Dispatch · Q4 2026 Benchmark</div>
+          <h1><a href="./articles/2026-ai-report.html">Q4 2026 European Sovereign AI &amp; Cloud Margin Report</a></h1>
+          <p class="lead-dek">Across six audited regional operators totaling €253.0M in Q4 AI cloud revenue, gross margins diverged by 1,800 basis points as industrial power costs and regulated RAG workloads separated durable franchises from commodity GPU landlords.</p>
+          <div class="meta">By <strong>Clara Lindqvist</strong> · Senior Compute Economist, Stockholm · December 4, 2026 · 7 min read</div>
+
+          <div class="metrics" aria-label="Q4 2026 panel highlights">
+            <div class="metric">
+              <span>Q4 Panel Revenue</span>
+              <strong>€253.0M</strong>
+              <em>+34.6% YoY · 6 operators</em>
+            </div>
+            <div class="metric">
+              <span>Weighted Gross Margin</span>
+              <strong>57.4%</strong>
+              <em>€145.23M gross profit</em>
+            </div>
+            <div class="metric">
+              <span>Operator GM Spread</span>
+              <strong>1,800 bps</strong>
+              <em>66.5% high vs. 48.5% low</em>
+            </div>
+            <div class="metric">
+              <span>Median Annual Churn</span>
+              <strong>2.75%</strong>
+              <em>1.4% in regulated enclaves</em>
+            </div>
+          </div>
+
+          <p>European sovereign compute closed Q4 2026 with average accelerator utilization at 82.2%, yet unit profitability split sharply along energy and workload fault lines. Zug financial-enclave specialist AlpenGrid AG (66.5% gross margin) and Luleå hydro operator Nordkapp Compute AB (64.2% at €31.40/MWh) out-earned Frankfurt market-share leader RheinCloud Sovereign GmbH (51.8% at €84.20/MWh) and Eemshaven spot-training provider DeltaPoort Infra BV (48.5%).</p>
+          <a class="read-more" href="./articles/2026-ai-report.html">Read full Q4 benchmark dispatch →</a>
+        </section>
+
+        <div class="section-label">Also in Issue No. 48</div>
+
+        <article class="feed-item">
+          <div class="kicker">Unit Economics &amp; Licensing</div>
+          <h2><a href="./articles/rag-terms.html">Enterprise RAG Unit Economics &amp; Corpus Licensing Benchmarks, Q4 2026</a></h2>
+          <div class="meta">By <strong>Henrik Solberg</strong> · Oslo · December 2, 2026 · 5 min read</div>
+          <p>Our survey of 38 production European RAG deployments places median delivery COGS at €1.84 per 1,000 grounded queries. Metered edge retrieval rights represent just 7.1% (€0.13) of COGS while replacing €45,000 bilateral annual publisher minimums.</p>
+          <a class="read-more" href="./articles/rag-terms.html">Read dispatch →</a>
+        </article>
+
+        <article class="feed-item">
+          <div class="kicker">Methodology &amp; Field Audit</div>
+          <h2><a href="./articles/corpus-notes.html">Q4 2026 Field Audit &amp; Facility Methodology Notes (Six-Operator Panel)</a></h2>
+          <div class="meta">By <strong>Dr. Maike Brenner</strong> · Frankfurt · November 29, 2026 · 5 min read</div>
+          <p>Reconciling 48-month versus 60-month H200/B200 depreciation schedules (+340 bps normalization), RheinCloud's -210 bps November Hessen grid-curtailment charge, and Nordkapp's +180 bps municipal district-heating credit.</p>
+          <a class="read-more" href="./articles/corpus-notes.html">Read audit notes →</a>
+        </article>
+
+        <article class="feed-item">
+          <div class="kicker">Editorial &amp; TDM Provenance Policy</div>
+          <h2><a href="./articles/citation-rules.html">Attribution, Provenance &amp; EU AI Act Article 53 Standards for Grounded Output</a></h2>
+          <div class="meta">By <strong>Meridian Editorial &amp; Rights Desk</strong> · Brussels · November 24, 2026 · 4 min read</div>
+          <p>Why unlicensed proxy scrapers misquoted facility margins 19.4% of the time in Q4 testing versus 0.0% for SHA-256 receipt-bound RAG pipelines, plus mandatory attribution rules and DSM Directive Article 3 academic access.</p>
+          <a class="read-more" href="./articles/citation-rules.html">Read policy →</a>
+        </article>
+      </main>
+
+      <aside class="rail">
+        <div class="card">
+          <div class="card-title">Q4 2026 Gross Margin Leaderboard</div>
+          <table class="mini-table">
+            <thead>
+              <tr>
+                <th>Operator</th>
+                <th class="num">Q4 Rev</th>
+                <th class="num">Gross Margin</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td>AlpenGrid (CH)</td>
+                <td class="num">€29.8M</td>
+                <td class="num">66.5%</td>
+              </tr>
+              <tr>
+                <td>Nordkapp (SE)</td>
+                <td class="num">€48.6M</td>
+                <td class="num">64.2%</td>
+              </tr>
+              <tr>
+                <td>Massif (FR)</td>
+                <td class="num">€54.9M</td>
+                <td class="num">59.7%</td>
+              </tr>
+              <tr>
+                <td>BalticCore (EE)</td>
+                <td class="num">€19.1M</td>
+                <td class="num">55.3%</td>
+              </tr>
+              <tr>
+                <td>RheinCloud (DE)</td>
+                <td class="num">€63.2M</td>
+                <td class="num">51.8%</td>
+              </tr>
+              <tr>
+                <td>DeltaPoort (NL)</td>
+                <td class="num">€37.4M</td>
+                <td class="num">48.5%</td>
+              </tr>
+            </tbody>
+          </table>
+          <a class="read-more" href="./datasets/concordance.html">Open full Concordance Dataset (JSON) →</a>
+        </div>
+
+        <div class="card">
+          <div class="card-title">About Meridian Dispatch</div>
+          <p style="color: var(--muted);">Published quarterly from Brussels, Frankfurt, and Stockholm by <strong>Northline Archive</strong>, Meridian audits capital expenditure, substation power pricing, and workload unit economics across European sovereign cloud infrastructure.</p>
+        </div>
+
+        <div class="card">
+          <div class="card-title">Automated AI &amp; TDM Licensing</div>
+          <p style="color: var(--muted); margin-bottom: 12px;">Automated text and data mining is reserved under EU DSM Directive Art. 4(3). AI agents and RAG crawlers license dispatches and JSON datasets directly at the VeraCrawl edge:</p>
+          <div class="kv"><span>Discovery</span><code>/.well-known/tdmrep.json</code></div>
+          <div class="kv"><span>Commercial Pass</span><code>0.02 EURQ / 100 reqs</code></div>
+          <div class="kv"><span>Academic (Art. 3)</span><code>0.00 EURQ (Web3 ID ZKP)</code></div>
+          <div class="kv"><span>Receipt Header</span><code>X-Concordium-TDM-Receipt</code></div>
+        </div>
+      </aside>
+    </div>
+
+    <footer>
+      <div class="footer-grid">
+        <div>
+          <strong>Meridian Dispatch</strong> · Issue No. 48 (Q4 2026) · Published by Northline Archive.<br>
+          All primary tables and datasets are SHA-256 content-addressed for downstream EU AI Act Article 53 audit verification.
+        </div>
+        <div>
+          W3C TDM Reservation: <code>tdm-reservation: 1</code> · Edge gate protected by VeraCrawl on Concordium.
+        </div>
+      </div>
+    </footer>
+  </div>
+</body>
+</html>

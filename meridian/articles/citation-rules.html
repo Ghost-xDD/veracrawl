@@ -1,0 +1,185 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Attribution, Provenance &amp; EU AI Act Article 53 Standards — Meridian Dispatch</title>
+  <meta name="description" content="Meridian Dispatch citation requirements for RAG and training systems: SHA-256 content-receipt binding, EU AI Act Article 53(1)(c)-(d) audit retention, and DSM Article 3 academic access.">
+  <style>
+    :root {
+      --paper: #faf8f4;
+      --surface: #ffffff;
+      --ink: #16171a;
+      --body: #26282d;
+      --muted: #61656e;
+      --rule: #e2ddd3;
+      --rule-strong: #16171a;
+      --accent: #8b1e24;
+      --serif: "Iowan Old Style", "Palatino Linotype", Palatino, Charter, Georgia, serif;
+      --sans: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+      --mono: "SF Mono", ui-monospace, Menlo, Consolas, monospace;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      background: var(--paper); color: var(--body); font-family: var(--serif);
+      font-size: 18px; line-height: 1.72; -webkit-font-smoothing: antialiased;
+      border-top: 3px solid var(--accent);
+    }
+    a { color: inherit; text-decoration-color: var(--accent); text-underline-offset: 3px; }
+    a:hover { color: var(--accent); }
+    .container { max-width: 1060px; margin: 0 auto; padding: 0 24px; }
+    .topbar {
+      display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 8px;
+      padding: 10px 0; border-bottom: 1px solid var(--rule);
+      font-family: var(--sans); font-size: 12px; color: var(--muted); letter-spacing: 0.02em;
+    }
+    .masthead { padding: 26px 0 18px; border-bottom: 2px solid var(--rule-strong); }
+    .masthead-row { display: flex; justify-content: space-between; align-items: baseline; flex-wrap: wrap; gap: 16px; }
+    .brand { text-decoration: none; color: var(--ink); }
+    .brand:hover { color: var(--ink); }
+    .brand-title { font-family: var(--serif); font-size: 34px; font-weight: 700; letter-spacing: -0.02em; line-height: 1.05; }
+    .brand-sub { font-family: var(--sans); font-size: 13px; color: var(--muted); margin-top: 4px; }
+    .imprint { font-family: var(--sans); font-size: 12px; color: var(--muted); text-transform: uppercase; letter-spacing: 0.07em; }
+    .nav {
+      display: flex; flex-wrap: wrap; gap: 6px 24px; padding: 12px 0;
+      border-bottom: 1px solid var(--rule); font-family: var(--sans); font-size: 13px; font-weight: 500;
+    }
+    .nav a { text-decoration: none; color: var(--muted); padding: 3px 0; border-bottom: 2px solid transparent; }
+    .nav a:hover, .nav a.active { color: var(--ink); border-bottom-color: var(--accent); }
+    .article-wrap { max-width: 760px; margin: 44px auto 64px; }
+    .kicker {
+      font-family: var(--sans); font-size: 12px; font-weight: 700; text-transform: uppercase;
+      letter-spacing: 0.09em; color: var(--accent); margin-bottom: 12px;
+    }
+    h1 {
+      font-family: var(--serif); font-size: clamp(30px, 4.2vw, 42px); line-height: 1.16;
+      color: var(--ink); font-weight: 700; letter-spacing: -0.015em; margin-bottom: 16px;
+    }
+    .dek { font-size: 20px; line-height: 1.5; color: var(--muted); margin-bottom: 22px; font-style: italic; }
+    .byline {
+      display: flex; justify-content: space-between; flex-wrap: wrap; gap: 8px;
+      padding: 14px 0; border-top: 1px solid var(--rule); border-bottom: 1px solid var(--rule);
+      font-family: var(--sans); font-size: 13px; color: var(--muted); margin-bottom: 30px;
+    }
+    .byline strong { color: var(--ink); font-weight: 600; }
+    .takeaways {
+      background: var(--surface); border: 1px solid var(--rule); border-left: 3px solid var(--accent);
+      padding: 20px 24px; margin-bottom: 32px; font-family: var(--sans); font-size: 14.5px; line-height: 1.58;
+    }
+    .takeaways-title {
+      font-size: 11.5px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.08em;
+      color: var(--accent); margin-bottom: 10px;
+    }
+    .takeaways ul { padding-left: 18px; }
+    .takeaways li + li { margin-top: 7px; }
+    article p { margin-bottom: 20px; }
+    article h2 {
+      font-family: var(--serif); font-size: 25px; line-height: 1.28; color: var(--ink);
+      margin: 36px 0 14px; font-weight: 700;
+    }
+    .code-box {
+      background: var(--surface); border: 1px solid var(--rule); padding: 16px 18px;
+      font-family: var(--mono); font-size: 12.5px; line-height: 1.6; overflow-x: auto; margin: 24px 0; color: var(--ink);
+    }
+    .pager {
+      display: grid; grid-template-columns: 1fr 1fr; gap: 16px; margin-top: 44px;
+      padding-top: 24px; border-top: 1px solid var(--rule); font-family: var(--sans);
+    }
+    @media (max-width: 640px) { .pager { grid-template-columns: 1fr; } }
+    .pager a { display: block; background: var(--surface); border: 1px solid var(--rule); padding: 16px 18px; text-decoration: none; }
+    .pager a:hover { border-color: var(--accent); }
+    .pager small { display: block; font-size: 11px; text-transform: uppercase; letter-spacing: 0.07em; color: var(--muted); margin-bottom: 4px; }
+    .pager span { font-size: 14.5px; font-weight: 600; color: var(--ink); }
+    footer {
+      border-top: 1px solid var(--rule); padding: 28px 0 48px;
+      font-family: var(--sans); font-size: 12.5px; color: var(--muted); line-height: 1.6;
+    }
+    .footer-grid { display: flex; justify-content: space-between; flex-wrap: wrap; gap: 16px; }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <div class="topbar">
+      <span>Issue No. 48 · Q4 2026 European Infrastructure Benchmark</span>
+      <span>Brussels · Frankfurt · Stockholm · ISSN 2984-6120</span>
+    </div>
+    <header class="masthead">
+      <div class="masthead-row">
+        <a class="brand" href="../index.html">
+          <div class="brand-title">Meridian Dispatch</div>
+          <div class="brand-sub">Independent European Cloud, Compute &amp; AI Market Intelligence</div>
+        </a>
+        <div class="imprint">A Northline Archive Publication</div>
+      </div>
+    </header>
+    <nav class="nav" aria-label="Publication sections">
+      <a href="../index.html">Dispatches</a>
+      <a href="./2026-ai-report.html">Q4 Margin Report</a>
+      <a href="./rag-terms.html">RAG Economics</a>
+      <a href="./corpus-notes.html">Facility Audit</a>
+      <a class="active" href="./citation-rules.html">Citation Policy</a>
+      <a href="../datasets/concordance.html">Concordance Dataset</a>
+    </nav>
+
+    <main class="article-wrap">
+      <article>
+        <div class="kicker">Editorial &amp; TDM Provenance Policy</div>
+        <h1>Attribution, Provenance &amp; EU AI Act Article 53 Standards for Grounded Output</h1>
+        <p class="dek">How automated retrieval and training systems license Meridian's archive, verify SHA-256 response receipts, and satisfy EU AI Act Article 53(1)(c)–(d) and statutory academic research rules.</p>
+        <div class="byline">
+          <span>By <strong>Meridian Editorial &amp; Rights Desk</strong> · Brussels</span>
+          <span>November 24, 2026 · 4 min read</span>
+        </div>
+
+        <aside class="takeaways" aria-label="Licensing and attribution summary">
+          <div class="takeaways-title">Machine-Readable TDM &amp; Citation Rules</div>
+          <ul>
+            <li><strong>19.4% vs. 0.0% citation distortion:</strong> In Meridian's Q4 audit of 500 synthetic AI answers quoting European cloud benchmarks, unlicensed proxy scrapers misquoted facility margins <strong>19.4%</strong> of the time, compared to <strong>0.0%</strong> across receipt-bound RAG pipelines fetching primary HTML and JSON tables directly.</li>
+            <li><strong>Commercial TDM Clearance:</strong> Express opt-out reserved under EU DSM Directive Article 4(3) (`tdm-reservation: 1`). Automated commercial crawlers clear 100-request passes at <code>0.02 EURQ</code> via HTTP 402.</li>
+            <li><strong>Statutory Academic Access (0.00 EURQ):</strong> University and non-profit researchers exercising DSM Directive Article 3 rights receive identical 100-request passes at zero cost via zero-knowledge credential proof—with zero researcher PII retained by Northline Archive.</li>
+          </ul>
+        </aside>
+
+        <p>Meridian Dispatch publishes primary financial benchmarks—including our <a href="./2026-ai-report.html">Q4 Sovereign Cloud Margin Report</a> and <a href="../datasets/concordance.html">Operator Concordance Dataset</a>—for two distinct audiences: human subscribers reading in a browser and automated AI systems ingesting tables for retrieval-augmented generation (RAG) or model training.</p>
+
+        <h2>1. Mandatory Attribution Format for Commercial RAG</h2>
+        <p>Every licensed HTTP 200 response served from Meridian's edge carries a detached Ed25519 signature in the <code>X-Concordium-TDM-Receipt</code> header binding the exact byte-level <code>contentSha256</code> digest, our canonical policy hash (<code>tdmPolicyHash</code>), the crawler's registered corporate agent ID, and the on-chain settlement transaction hash.</p>
+
+        <p>Commercial answer engines quoting quantitative figures from Issue No. 48 must attribute the publication name, dispatch title, and reporting period alongside the retained receipt identifier:</p>
+
+        <div class="code-box">Source: Meridian Dispatch (Northline Archive), "Q4 2026 European Sovereign AI &amp; Cloud Margin Report" (2026-Q4 Panel) · TDM Receipt: vc_rcpt_*</div>
+
+        <h2>2. EU AI Act Article 53(1)(c)–(d) &amp; CFAA Safe Harbor</h2>
+        <p>Retaining signed <code>X-Concordium-TDM-Receipt</code> records provides downstream AI operators with cryptographic proof of explicit platform authorization (addressing Computer Fraud and Abuse Act liability) and machine-verifiable compliance logs suitable for automated EU AI Act Article 53(1)(d) training and retrieval data summaries.</p>
+
+        <h2>3. Non-Commercial Scientific Research (DSM Directive Art. 3)</h2>
+        <p>Northline Archive upholds statutory European scientific research exemptions without operating invasive identity portals. Research crawlers presenting a valid Concordium Web3 ID zero-knowledge proof receive an unrestricted 15-minute, 100-request <code>CrawlPass</code> at <strong>0.00 EURQ</strong>, while our edge logs record only boolean cryptographic validity and zero personal identifiers.</p>
+
+        <div class="pager">
+          <a href="./corpus-notes.html">
+            <small>← Previous Dispatch</small>
+            <span>Q4 2026 Field Audit &amp; Facility Methodology Notes</span>
+          </a>
+          <a href="../datasets/concordance.html">
+            <small>Inspect Dataset →</small>
+            <span>Q4 2026 Operator Concordance Dataset (JSON)</span>
+          </a>
+        </div>
+      </article>
+    </main>
+
+    <footer>
+      <div class="footer-grid">
+        <div>
+          <strong>Meridian Dispatch</strong> · Published by Northline Archive (Brussels &amp; Frankfurt).<br>
+          Human readers may browse dispatches directly. Automated text and data mining (TDM) is reserved under EU DSM Directive Art. 4(3).
+        </div>
+        <div>
+          Machine-readable license: <code>/.well-known/tdmrep.json</code> · <code>0.02 EURQ</code> / 100-request CrawlPass.<br>
+          Statutory DSM Art. 3 academic access cleared via Concordium Web3 ID zero-knowledge proof.
+        </div>
+      </div>
+    </footer>
+  </div>
+</body>
+</html>

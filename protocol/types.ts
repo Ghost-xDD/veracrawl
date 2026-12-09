@@ -141,32 +141,32 @@ export const DEMO_RESOURCES: readonly DemoResource[] = [
   {
     kind: "article",
     slug: "2026-ai-report",
-    title: "The 2026 training report",
-    dek: "What this archive licenses to retrieval and training systems.",
+    title: "Q4 2026 European Sovereign AI & Cloud Margin Report",
+    dek: "Audited Q4 revenue (€253.0M), 1,800 bps gross-margin spread, power pricing, and churn across six European operators.",
   },
   {
     kind: "article",
     slug: "citation-rules",
-    title: "Citation rules for model output",
-    dek: "How a cleared crawl may name this publisher.",
+    title: "Attribution, Provenance & EU AI Act Article 53 Standards",
+    dek: "SHA-256 receipt attribution rules, Q4 scraper distortion benchmarks, and DSM Art. 3 academic research terms.",
   },
   {
     kind: "article",
     slug: "corpus-notes",
-    title: "Corpus notes, March",
-    dek: "Scope notes that travel with the policy hash.",
+    title: "Q4 2026 Field Audit & Facility Methodology Notes",
+    dek: "48- vs. 60-month GPU depreciation adjustments, Frankfurt grid curtailment (-210 bps), and Luleå waste-heat credits (+180 bps).",
   },
   {
     kind: "article",
     slug: "rag-terms",
-    title: "RAG license terms",
-    dek: "Retrieval is priced with the same pass as training.",
+    title: "Enterprise RAG Unit Economics & Corpus Licensing Benchmarks, Q4 2026",
+    dek: "€1.84 median COGS per 1,000 grounded queries across 38 deployments; metered 0.02 EURQ passes vs. €45,000 bilateral floors.",
   },
   {
     kind: "dataset",
     slug: "concordance",
-    title: "Concordance sample",
-    dek: "A small JSON set behind the same gate as the articles.",
+    title: "Q4 2026 Sovereign Cloud Operator Concordance (JSON)",
+    dek: "Primary six-facility financial, power, utilization, and RAG unit-economics records behind the HTTP 402 gate.",
   },
 ]
 
