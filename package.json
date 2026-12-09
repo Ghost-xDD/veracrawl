@@ -8,6 +8,7 @@
     "build:vercel": "npm run build && tsx scripts/build-vercel.ts --target all",
     "build:meridian": "tsx scripts/build-vercel.ts --target meridian",
     "preview": "vite preview",
+    "start": "tsx scripts/start.ts",
     "typecheck": "tsc --noEmit && tsc --noEmit -p tsconfig.node.json",
     "edge": "tsx edge/server.ts",
     "meridian": "tsx meridian/server.ts",

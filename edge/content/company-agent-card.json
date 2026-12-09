@@ -1,7 +1,7 @@
 {
   "name": "Northline Crawler",
   "description": "Commercial crawl fleet. Worker keys are bound in CIS-8 under this company agent.",
-  "url": "http://127.0.0.1:8787/.well-known/company-agent-card.json",
+  "url": "https://edge-production-d34da735.up.railway.app/.well-known/company-agent-card.json",
   "version": "1.0.0",
   "defaultInputModes": [
     "text/markdown",

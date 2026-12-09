@@ -1,7 +1,7 @@
 {
   "name": "Northline Archive",
   "description": "Publisher origin. Crawl royalties settle to the decoupled agent wallet.",
-  "url": "http://127.0.0.1:8787/.well-known/agent-card.json",
+  "url": "https://edge-production-d34da735.up.railway.app/.well-known/agent-card.json",
   "version": "1.0.0",
   "defaultInputModes": [
     "text/markdown",
