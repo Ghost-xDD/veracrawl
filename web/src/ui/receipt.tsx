@@ -2,7 +2,7 @@ import { formatUtc, type TdmReceipt } from "@protocol"
 import { CopyValue, DefinitionList, Status } from "./primitives"
 
 export function ReceiptCard({ receipt, linkExplorer = true }: { receipt: TdmReceipt; linkExplorer?: boolean }) {
-  const mode = receipt.authorization.clearanceMode === "web3id_zkp" ? "Academic proof" : "Sponsored EURR"
+  const mode = receipt.authorization.clearanceMode === "web3id_zkp" ? "Academic proof" : "Sponsored EURQ"
   const explorer = linkExplorer ? receipt.authorization.explorerUrl : null
 
   return (
